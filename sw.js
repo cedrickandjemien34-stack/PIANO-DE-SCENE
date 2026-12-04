@@ -1,6 +1,6 @@
 /* Piano de scène : garde l'application et tous les sons sur l'appareil pour jouer sans Internet. */
-const CACHE='piano-de-scene-v2';
-const OPTIONAL=['modules/accords.js','modules/oreille.js','modules/planning.js']; // mis en cache s'ils existent
+const CACHE='piano-de-scene-v3';
+const OPTIONAL=['modules/accords.js','modules/oreille.js','modules/planning.js','planning.html']; // mis en cache s'ils existent
 const FILES=["./", "index.html", "manifest.webmanifest", "icones/piano-192.png", "icones/piano-512.png", "icones/piano-maskable.png", "sons/brass.js", "sons/choirah.js", "sons/choiroo.js", "sons/cp80.js", "sons/ebass.js", "sons/eclean.js", "sons/edrive.js", "sons/flute.js", "sons/folk.js", "sons/harp.js", "sons/harpsi.js", "sons/jazzg.js", "sons/muted.js", "sons/nylon.js", "sons/padnewage.js", "sons/padsoundtrack.js", "sons/padsweep.js", "sons/padvoix.js", "sons/pipe.js", "sons/rhodes.js", "sons/sax.js", "sons/strings.js", "sons/v10.js", "sons/v16.js", "sons/v3.js", "sons/v7.js", "sons/wurli.js"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>Promise.all(OPTIONAL.map(f=>c.add(f).catch(()=>{}))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
