@@ -319,7 +319,7 @@ function showReceived(o){const box=document.createElement('div');box.className='
 
 /* ---------- démarrage ---------- */
 function mount(el){injectCSS();D=load();root=el;root.classList.add('planning-root');root.addEventListener('click',onClick);root.addEventListener('change',onChange);render()}
-const API={id:'planning',titre:'Planning',label:'Planning',icone:'',
+const API={id:'planning',titre:'Planning',label:'Planning',icone:'📅',
   init(el){mount(el)},mount(el){mount(el)},show(){if(root)render()},hide(){}};
 window.PlanningLouange={messageText:l=>messageText(l,true),readLink,readHTML,_D:()=>D};
 function boot(){
