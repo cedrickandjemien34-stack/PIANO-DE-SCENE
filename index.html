@@ -150,6 +150,13 @@ footer a{color:var(--dim)}
 
 @media(max-width:620px){.keygrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dronehead{grid-template-columns:minmax(0,1fr)}.dronehead .btn{width:100%}.memnav .btn{min-height:56px;min-width:52px}.panel,.parts{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.w .c{display:none}.fallboard span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* onglets : Jouer + modules (Accords, Oreille, Planning) */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{font:inherit;font-size:16px;font-weight:600;color:var(--dim);background:var(--panel);border:1px solid var(--edge);border-radius:999px;min-height:46px;padding:0 18px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:#1a1408;background:var(--gold);border-color:var(--gold)}
+.tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pds-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26221f;color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:12px 18px;z-index:50;max-width:calc(100% - 32px);box-shadow:0 8px 30px #0008}
 </style>
 </head>
 <body>
@@ -177,6 +184,8 @@ footer a{color:var(--dim)}
       <div class="pill"><span id="latTxt">Délai : –</span></div>
     </div>
   </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+  <div id="mod-jouer" class="modpane">
 
   <div class="case">
     <div class="fallboard"><b id="soundTxt">PIANO À QUEUE</b><span id="layersTxt">Couches de toucher : 0 sur 4</span></div>
@@ -325,9 +334,19 @@ footer a{color:var(--dim)}
       <p class="note" id="learnNote"></p>
   </section>
 
+  </div>
+  <div id="mods"></div>
   <footer>Sons enregistrés libres de droits : Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · jRhodes3d (Jeff Learman, <a href="https://github.com/sfzinstruments/jlearman.jRhodes3d">CC BY 4.0</a>) · Wurlitzer et CP80 (Greg Sullivan, CC BY 3.0) · Grand orgue, saxophone et clavecin : VCSL (Versilian Studios, CC0) · Cordes, cuivres, flûte et harpe : VSCO 2 CE (Versilian Studios, CC0) · Guitares et basse : Karoryfer Samples (CC0) · Guitare classique : tonejs-instruments (CC BY 3.0) · Chœurs : epic-choir de thepok, d’après VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, CC BY 4.0, échantillons mixés et bouclés) · Nappes de synthé : FreePats (CC0). Fonctionne dans Chrome ou Edge.</footer>
 </div>
 
+<script>
+/* Pont commun entre le piano et les modules (modules/accords.js, oreille.js, planning.js).
+   Chaque module appelle PDS.register({id,titre,icone,init(el,PDS),show(),hide()}). */
+window.PDS=(function(){const P={_mods:[],_ls:new Set(),_impl:null,
+  register(m){P._mods.push(m);if(P._addTab)P._addTab(m)},
+  onNote(fn){P._ls.add(fn)},offNote(fn){P._ls.delete(fn)},
+  _emit(t,n,v){P._ls.forEach(fn=>{try{fn(t,n,v)}catch(e){console.error(e)}})}};return P})();
+</script>
 <script>
 {
 const LIGHT=/Android|iPhone|iPad/i.test(navigator.userAgent)&&(navigator.deviceMemory||4)<=4; // small phones: fewer piano layers to save memory
@@ -577,11 +596,11 @@ function genOn(n,v){const c=refc.get(n)||0;refc.set(n,c+1);playOn(n,v)}
 function genOff(n){const c=(refc.get(n)||1)-1;if(c<=0){refc.delete(n);playOff(n)}else refc.set(n,c)}
 const arpHeld=new Map();let arpLatched=false,arpTimer=0,arpIdx=0,arpDir=1,arpNext=0;
 function arpOn(){return S.arp!=='off'}
-function noteOn(note,vel){const right=rightZone(note);
+function noteOn(note,vel){PDS._emit('on',note,vel);const right=rightZone(note);
   const ns=(right&&S.chord!=='off'?CHORDS[S.chord]:[0]).map(i=>note+i).filter(n=>n+S.tr>=21&&n+S.tr<=108);
   if(right&&arpOn()){if(S.arpLatch&&arpLatched&&![...arpHeld.values()].some(h=>h.down)){arpHeld.clear()}arpLatched=true;arpHeld.set(note,{ns,vel,down:true});arpStart();return}
   srcMap.set(note,ns);ns.forEach((n,i)=>genOn(n,i?vel*0.85:vel))}
-function noteOff(note){const h=arpHeld.get(note);if(h){h.down=false;if(!S.arpLatch)arpHeld.delete(note);if(!arpHeld.size)arpStop();return}
+function noteOff(note){PDS._emit('off',note,0);const h=arpHeld.get(note);if(h){h.down=false;if(!S.arpLatch)arpHeld.delete(note);if(!arpHeld.size)arpStop();return}
   const ns=srcMap.get(note);if(ns){srcMap.delete(note);ns.forEach(genOff)}else playOff(note)}
 function arpPool(){let pool=[];arpHeld.forEach(h=>h.ns.forEach(n=>pool.push([n,h.vel])));pool.sort((a,b)=>a[0]-b[0]);
   const out=[];for(let o=0;o<S.arpOct;o++)pool.forEach(([n,v])=>{if(n+12*o+S.tr<=108)out.push([n+12*o,v])});return out}
@@ -838,12 +857,47 @@ document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('stage').hidden
 $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.dOn?' — nappe en '+NN[((m.s.dKey+(m.s.tr||0))%12+12)%12]:'')+(m.s.tr?' (transposition '+(m.s.tr>0?'+':'')+m.s.tr+')':'')).join('\n');
   try{await navigator.clipboard.writeText(txt);memNote('Liste copiée : collez-la dans un message pour vos musiciens.')}catch(e){memNote('La copie est bloquée ici. Voici la liste : '+txt.replace(/\n/g,' · '))}};
 
+
+/* ---------- pont PDS : sons pour les modules, mémoires, onglets ---------- */
+{const pv=new Set();let midiStarted=false;
+ function voiceFor(son,m,v){if(son==='rhodes'){const p=PRESET.rhodes;return p&&inst[p.src]?sampledVoice(p,m,v,1):pianoVoice(m,v,1)}
+   if(son==='courant'){const out=[];for(const[id,l,oc]of partsFor(m)){const p=PRESET[id];if(!p)continue;const pm=m+12*(oc||0);const x=p.kind==='piano'?pianoVoice(pm,v,l):p.kind==='sampled'?sampledVoice(p,pm,v,l):synthVoice(p,pm,v/127,l);if(x)out.push(x)}return out}
+   return pianoVoice(m,v,1)}
+ Object.defineProperty(PDS,'ctx',{get:()=>ctx});PDS.NN=NN;
+ PDS.ready=()=>new Promise(ok=>{const t=()=>loaded.size?ok():setTimeout(t,150);t()});
+ PDS.ensureAudio=async(son)=>{try{await ctx.resume()}catch(e){}$('overlay').hidden=true;showAudio();if(!midiStarted){midiStarted=true;initMidi()}
+   if(son==='rhodes')await ensureInst('rhodes');await PDS.ready()};
+ PDS.play=(notes,o={})=>{const vel=o.vel||90,dur=o.dur==null?1.5:o.dur,when=Math.max(0,o.when||0),son=o.son||'piano';const mine=[];let stopped=false,t1=0,t2=0;
+   if(son==='rhodes')ensureInst('rhodes');
+   const start=()=>{if(stopped||!ctx||ctx.state!=='running')return;[].concat(notes).forEach(n=>{if(n<21||n>108)return;[].concat(voiceFor(son,n,vel)||[]).forEach(x=>{x.midi=-1;mine.push(x);pv.add(x);allVoices.push(x)});lightKey(n,true);setTimeout(()=>lightKey(n,held.has(n)),Math.max(120,dur*1000))});
+     t2=setTimeout(()=>mine.forEach(x=>{releaseVoice(x,0.35,true);pv.delete(x)}),dur*1000)};
+   t1=setTimeout(start,when*1000);
+   return{stop(){stopped=true;clearTimeout(t1);clearTimeout(t2);mine.forEach(x=>{releaseVoice(x,0.08);pv.delete(x)})}}};
+ PDS.stopAll=()=>{pv.forEach(x=>releaseVoice(x,0.08));pv.clear()};
+ PDS.noteOn=(n,v)=>noteOn(n,v||90);PDS.noteOff=n=>noteOff(n);PDS.panic=()=>panic();PDS.lightKey=lightKey;
+ Object.defineProperty(PDS,'mems',{get:()=>mems.map(m=>({name:m.name,s:Object.assign({},m.s)}))});
+ PDS.applyMem=i=>applyMem(i);
+ PDS.addMem=(name,part)=>{mems.push({name:String(name||'Chant'),s:Object.assign(snapshot(),part||{})});saveMems();paintMems();return mems.length-1};
+ let toastT=0;PDS.toast=t=>{let el=document.querySelector('.pds-toast');if(!el){el=document.createElement('div');el.className='pds-toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)};
+ /* onglets */
+ const ORDER=['jouer','accords','oreille','planning'];const tabs=$('tabs');const panes={jouer:$('mod-jouer')};const mods={};let cur=null;
+ function addTab(m){if(mods[m.id])return;mods[m.id]=m;const el=document.createElement('section');el.id='mod-'+m.id;el.className='modpane';el.hidden=true;$('mods').appendChild(el);panes[m.id]=el;
+   try{m.init&&m.init(el,PDS)}catch(e){console.error(e)}paintTabs();const want=localStorage.getItem('pds.tab');if(want===m.id)PDS.show(m.id)}
+ function paintTabs(){const ids=ORDER.filter(id=>id==='jouer'||mods[id]).concat(Object.keys(mods).filter(id=>!ORDER.includes(id)));tabs.hidden=ids.length<2;tabs.innerHTML='';
+   ids.forEach(id=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===(cur||'jouer')));const m=mods[id];
+     b.textContent=id==='jouer'?'🎹 Jouer':((m.icone?m.icone+' ':'')+(m.titre||id));b.onclick=()=>PDS.show(id);tabs.appendChild(b)})}
+ PDS.show=id=>{if(!panes[id])return;const prev=cur||'jouer';if(prev!==id&&mods[prev]&&mods[prev].hide)try{mods[prev].hide()}catch(e){}
+   Object.entries(panes).forEach(([k,el])=>el.hidden=k!==id);cur=id;try{localStorage.setItem('pds.tab',id)}catch(e){}paintTabs();if(mods[id]&&mods[id].show)try{mods[id].show()}catch(e){}};
+ PDS._addTab=addTab;PDS._mods.forEach(addTab);paintTabs();
+ PDS._started=()=>{midiStarted=true};
+ ['accords','oreille','planning'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
+}
 /* ---------- start ---------- */
 ['main','layer','left'].forEach(k=>{if(S[k]!=='none'&&!PRESET[S[k]])S[k]=k==='main'?'piano':'none'});buildKeys();paintSounds();$('nSounds').textContent=PRESETS.length;
 try{buildContext();showAudio();loadAll().then(loadSelected)}catch(e){progress(0,'Le son ne peut pas démarrer dans ce navigateur. Utilisez Chrome ou Edge.')}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window.top===window&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 let wake=null;
-$('startBtn').onclick=async()=>{try{await ctx.resume()}catch(e){}$('overlay').hidden=true;showAudio();initMidi();
+$('startBtn').onclick=async()=>{try{await ctx.resume()}catch(e){}$('overlay').hidden=true;showAudio();PDS._started();initMidi();
   try{wake=await navigator.wakeLock.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){try{if(wake)wake=await navigator.wakeLock.request('screen')}catch(e){}}});
 document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state!=='running')ctx.resume().then(showAudio).catch(()=>{})});
