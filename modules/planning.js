@@ -7,7 +7,7 @@
 const KEY='pds.planning.v1';
 const NOTES=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
 const ROLES=['Direction de louange','Piano','Clavier / nappes','Guitare','Basse','Batterie','Chant','Choriste','Son','Projection'];
-const PAGES_URL='https://cedrickandjemien34-stack.github.io/piano-de-scene/';
+const PAGES_URL='https://cedrickandjemien34-stack.github.io/PIANO-DE-SCENE/';
 const $$=(r,s)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
