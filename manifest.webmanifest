@@ -1,0 +1,30 @@
+{
+ "name": "Piano de scène",
+ "short_name": "Piano",
+ "description": "Piano virtuel de scène à jouer depuis un clavier MIDI USB",
+ "lang": "fr",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0d0c0b",
+ "theme_color": "#0d0c0b",
+ "icons": [
+  {
+   "src": "icones/piano-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/piano-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/piano-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
