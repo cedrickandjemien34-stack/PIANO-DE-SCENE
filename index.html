@@ -163,7 +163,7 @@ footer a{color:var(--dim)}
 <div id="overlay">
   <div class="box">
     <h2>Piano de scène</h2>
-    <p>Piano à queue, pianos électriques, orgues, orchestre, guitares et synthés : <span id="nSounds">37</span> sons à jouer depuis votre clavier USB, avec nappe de fond dans la tonalité du chant.</p>
+    <p>Piano à queue, pianos électriques, orgues, orchestre, guitares, synthés et batterie : <span id="nSounds">37</span> sons à jouer depuis votre clavier USB, avec nappe de fond dans la tonalité du chant.</p>
     <div class="bar"><i id="loadBar"></i></div>
     <div id="loadTxt">Chargement des sons…</div>
     <button class="btn big" id="startBtn">Allumer le piano</button>
@@ -336,7 +336,7 @@ footer a{color:var(--dim)}
 
   </div>
   <div id="mods"></div>
-  <footer>Sons enregistrés libres de droits : Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · jRhodes3d (Jeff Learman, <a href="https://github.com/sfzinstruments/jlearman.jRhodes3d">CC BY 4.0</a>) · Wurlitzer et CP80 (Greg Sullivan, CC BY 3.0) · Grand orgue, saxophone et clavecin : VCSL (Versilian Studios, CC0) · Cordes, cuivres, flûte et harpe : VSCO 2 CE (Versilian Studios, CC0) · Guitares et basse : Karoryfer Samples (CC0) · Guitare classique : tonejs-instruments (CC BY 3.0) · Chœurs : epic-choir de thepok, d’après VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, CC BY 4.0, échantillons mixés et bouclés) · Nappes de synthé : FreePats (CC0). Fonctionne dans Chrome ou Edge.</footer>
+  <footer>Sons enregistrés libres de droits : Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · jRhodes3d (Jeff Learman, <a href="https://github.com/sfzinstruments/jlearman.jRhodes3d">CC BY 4.0</a>) · Wurlitzer et CP80 (Greg Sullivan, CC BY 3.0) · Grand orgue, saxophone et clavecin : VCSL (Versilian Studios, CC0) · Cordes, cuivres, flûte et harpe : VSCO 2 CE (Versilian Studios, CC0) · Guitares et basse : Karoryfer Samples (CC0) · Guitare classique : tonejs-instruments (CC BY 3.0) · Chœurs : epic-choir de thepok, d’après VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, CC BY 4.0, échantillons mixés et bouclés) · Nappes de synthé : FreePats (CC0) · Synthés et cuivres de synthé : Public Samples, vrais Roland JD-800, Roland Jupiter-4, Novation UltraNova et Elektron Analog-4 enregistrés (domaine public, Unlicense) · Batterie : Big Rusty Drums de Karoryfer (CC0) · Percussions : VCSL (CC0). Fonctionne dans Chrome ou Edge.</footer>
 </div>
 
 <script>
@@ -359,7 +359,7 @@ const MEMKEYS=['main','layer','layerLvl','left','split','vol','bri','rev','revTy
 const IRLEN={room:1.1,hall:2.6,church:4.8,shimmer:3.8};
 let filtNode,exprGain,shimSend,droneIn,droneLP,expr=1;
 
-let leslieLfo,leslieDepth,choSend,dlySend,dlyL,dlyR,ctx=null,bus,eq,dry,wet,conv,master,limiter,chorusBus,leslieBus,noiseBuf,driveBus,darkBus;
+let leslieLfo,leslieDepth,choSend,dlySend,dlyL,dlyR,ctx=null,bus,eq,dry,wet,conv,master,limiter,chorusBus,leslieBus,noiseBuf,driveBus,leadBus,darkBus;
 const buffers={}; // layerId -> {midi:{buf,off}}
 const loaded=new Set();
 const voices=new Map(); // midi -> [voice]
@@ -396,6 +396,15 @@ function buildContext(){
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4300;lp.Q.value=0.8;const pk=ctx.createBiquadFilter();pk.type='peaking';pk.frequency.value=1700;pk.gain.value=4;pk.Q.value=0.9;
     const hp2=ctx.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=85;const out=ctx.createGain();out.gain.value=0.3;
     driveBus.connect(hp);hp.connect(pre);pre.connect(ws);ws.connect(lp);lp.connect(pk);pk.connect(hp2);hp2.connect(out);out.connect(chorusBus)}
+  // lead guitar amp: more gain, mid push, cabinet, and a built-in slap echo
+  leadBus=ctx.createGain();{const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=140;const pre=ctx.createGain();pre.gain.value=7;
+    const ws=ctx.createWaveShaper();const c=new Float32Array(4096);for(let i=0;i<4096;i++){const x=i/2047.5-1;c[i]=Math.tanh(18*x+0.6*x*x)/Math.tanh(18)}ws.curve=c;ws.oversample='4x';
+    const mid=ctx.createBiquadFilter();mid.type='peaking';mid.frequency.value=850;mid.gain.value=5;mid.Q.value=0.8;
+    const cab=ctx.createBiquadFilter();cab.type='lowpass';cab.frequency.value=4600;cab.Q.value=1.1;const cab2=ctx.createBiquadFilter();cab2.type='lowpass';cab2.frequency.value=6500;
+    const hp2=ctx.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=90;const out=ctx.createGain();out.gain.value=0.25;
+    const d=ctx.createDelay(1);d.delayTime.value=0.34;const fb=ctx.createGain();fb.gain.value=0.28;const dl=ctx.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2600;const dg=ctx.createGain();dg.gain.value=0.22;
+    leadBus.connect(hp);hp.connect(pre);pre.connect(ws);ws.connect(mid);mid.connect(cab);cab.connect(cab2);cab2.connect(hp2);hp2.connect(out);out.connect(chorusBus);
+    out.connect(d);d.connect(dl);dl.connect(fb);fb.connect(d);dl.connect(dg);dg.connect(chorusBus)}
   // jazz tone: neck pickup with the tone knob rolled back
   darkBus=ctx.createGain();{const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2300;lp.Q.value=0.4;const g=ctx.createGain();g.gain.value=1.25;darkBus.connect(lp);lp.connect(g);g.connect(bus)}
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.03,ctx.sampleRate);{const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -458,7 +467,7 @@ async function loadAll(){const gen=++decodeGen;loaded.clear();
   progress(1,'Tous les sons sont chargés.')}
 
 /* ---------- voices ---------- */
-const CATS=['Pianos','Orgues','Orchestre et vents','Guitares et basse','Nappes','Synthés'];
+const CATS=['Pianos','Orgues','Orchestre et vents','Guitares et basse','Nappes','Synthés','Batterie et percussions'];
 const PRESETS=[
  {id:'piano',cat:0,name:'Piano à queue',hint:'Concert, classique',kind:'piano',rec:1},
  {id:'rhodes',cat:0,name:'Rhodes 1977',hint:'Soul, jazz, gospel',kind:'sampled',gain:0.3,rel:0.3},
@@ -488,6 +497,10 @@ const PRESETS=[
  {id:'jazzg',cat:3,name:'Guitare jazz',hint:'Son rond et chaud',kind:'sampled',gain:1.3,rel:0.25,bus:'dark'},
  {id:'muted',cat:3,name:'Guitare étouffée',hint:'Funk, rythmique',kind:'sampled',gain:1.8,rel:0.08},
  {id:'edrive',cat:3,name:'Guitare saturée',hint:'Rock, accords puissants',kind:'sampled',gain:0.17,rel:0.2,bus:'drive'},
+ {id:'g_single',cat:3,name:'Guitare simple bobinage',hint:'Style Single Coil Clean, son clair et brillant',kind:'sampled',src:'gblack',gain:1.1,rel:0.25,bus:'chorus'},
+ {id:'g_lead',cat:3,name:'Guitare solo',hint:'Style Lead Guitar, saturée avec écho',kind:'sampled',src:'ggreen',gain:0.05,rel:0.3,bus:'lead'},
+ {id:'g_wah',cat:3,name:'Guitare wah-wah',hint:'Style Wah Wah, funk et soul',kind:'sampled',src:'ggreen',gain:1.5,rel:0.2,bus:'chorus',wah:1},
+ {id:'g_odwah',cat:3,name:'Guitare saturée wah',hint:'Style Overdrive Wah, rock',kind:'sampled',src:'gblack',gain:0.2,rel:0.2,bus:'drive',wah:1},
  {id:'ebass',cat:3,name:'Basse électrique',hint:'Main gauche, groove',kind:'sampled',gain:0.65,rel:0.1},
  {id:'strings',cat:5,name:'Cordes synthé',hint:'Nappe de cordes',bus:'chorus',gain:0.9,build:bStrings},
  {id:'pad',cat:5,name:'Nappe chaude',hint:'Fond doux, louange',bus:'chorus',gain:0.4,build:bPad},
@@ -496,7 +509,22 @@ const PRESETS=[
  {id:'lead',cat:5,name:'Lead synthé',hint:'Solos, mélodies',bus:'chorus',gain:0.8,build:bLead},
  {id:'bass',cat:5,name:'Basse synthé',hint:'Main gauche, groove',bus:'dry',gain:0.5,build:bBass},
  {id:'pluck',cat:5,name:'Synthé pincé',hint:'Arpèges, pop',bus:'chorus',gain:1.3,build:bPluck},
- {id:'bell',cat:5,name:'Cloches douces',hint:'Noël, intros',bus:'chorus',gain:0.4,build:bBell}
+ {id:'bell',cat:5,name:'Cloches douces',hint:'Noël, intros',bus:'chorus',gain:0.4,build:bBell},
+ {id:'syn_handsup',cat:5,name:'Lead dance euphorique',hint:'Style Hands Up, vrai Roland JD-800',kind:'sampled',gain:0.33,rel:0.35,bus:'chorus'},
+ {id:'syn_gemini',cat:5,name:'Lead brillant jumeau',hint:'Style Gemini, vrai Roland JD-800',kind:'sampled',gain:0.5,rel:0.35,bus:'chorus'},
+ {id:'syn_oxygen',cat:5,name:'Lead analogique planant',hint:'Style Oxygen, vrai Roland Jupiter-4',kind:'sampled',gain:0.9,rel:0.4},
+ {id:'syn_matrix',cat:5,name:'Synthé techno 90',hint:'Style MatriX, vrai Roland JD-800',kind:'sampled',gain:1.2,rel:0.4,bus:'chorus'},
+ {id:'syn_softrnb',cat:5,name:'Lead doux R&B',hint:'Style Soft R&B, vrai Roland Jupiter-4',kind:'sampled',gain:0.3,rel:0.3,bus:'chorus'},
+ {id:'syn_atmos',cat:5,name:'Nouvelle atmosphère',hint:'Style New Atmosphere, vrai Novation Ultranova',kind:'sampled',gain:0.8,rel:1.6,att:0.05},
+ {id:'syn_darksaw',cat:5,name:'Scie grasse et sombre',hint:'Style Dark Fat Saw, vrai Elektron Analog-4',kind:'sampled',gain:0.8,rel:0.5},
+ {id:'syn_hook',cat:5,name:'Synthé pincé dance',hint:'Style Dance Hook, vrai Roland JD-800',kind:'sampled',gain:0.35,rel:0.5,bus:'chorus'},
+ {id:'syn_square',cat:5,name:'Carré doux',hint:'Style Soft Square, vrai Elektron Analog-4',kind:'sampled',gain:0.9,rel:0.35},
+ {id:'syn_phase',cat:5,name:'Nappe à phase croisée',hint:'Style Cross Phase, vrai Roland Jupiter-4',kind:'sampled',gain:0.35,rel:1.2,bus:'chorus'},
+ {id:'syn_bell',cat:5,name:'Cloches célestes',hint:'Style Bell Heaven, vrai Elektron Analog-4',kind:'sampled',gain:1.6,rel:1.4},
+ {id:'syn_dream',cat:5,name:'Nappe de rêve',hint:'Style Dream Heaven, vrai Roland JD-800',kind:'sampled',gain:4,rel:1.8,att:0.05},
+ {id:'brass_power',cat:5,name:'Cuivres synthé puissants',hint:'Style Power Brass, vrai Roland Jupiter-4',kind:'sampled',gain:0.2,rel:0.25,bus:'chorus'},
+ {id:'brass_hyper',cat:5,name:'Cuivres synthé « hyper »',hint:'Style Hyper Brass, vrai Elektron Analog-4',kind:'sampled',gain:0.85,rel:0.3},
+ {id:'batterie',cat:6,name:'Batterie et percussions',hint:'Vraie batterie : grosse caisse sur do, caisse claire sur ré, percussions en haut',kind:'sampled',gain:1.2,rel:0.6}
 ];
 PRESETS.forEach(p=>{if(p.kind==='sampled'){p.rec=1;p.src=p.src||p.id}});
 const PRESET={};PRESETS.forEach(p=>PRESET[p.id]=p);
@@ -535,7 +563,7 @@ function bPluck(f,v,t,a){const lp=mkLP(400+6000*v,3,a);lp.frequency.setTargetAtT
   adsr(a,t,0.003,1,0.45,0);return{oscs,rel:0.3}}
 function bBell(f,v,t,a,m){const c=mkOsc('sine',f,0,t,a);const md=fm(c,3.5,f,t,f*(0.8+2*v),f*0.1,0.5);const c2=mkOsc('sine',f*2.76,0,t,mkGain(0.12,a));
   adsr(a,t,0.002,1,Math.max(0.6,2.2-(m-60)*0.03),0);return{oscs:[c,md,c2],rel:0.9}}
-function busFor(n){return n==='chorus'?chorusBus:n==='leslie'?leslieBus:n==='drive'?driveBus:n==='dark'?darkBus:bus}
+function busFor(n){return n==='chorus'?chorusBus:n==='leslie'?leslieBus:n==='drive'?driveBus:n==='lead'?leadBus:n==='dark'?darkBus:bus}
 function hold(param,t){if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(t);else{const v=param.value;param.cancelScheduledValues(t);param.setValueAtTime(v,t)}}
 function track(voice,node){node.onended=()=>{const i=allVoices.indexOf(voice);if(i>=0)allVoices.splice(i,1);const l=voices.get(voice.midi);if(l){const j=l.indexOf(voice);if(j>=0)l.splice(j,1)}try{voice.out.disconnect()}catch(e){}}}
 function synthVoice(p,midi,v,lvl){const t=ctx.currentTime;const vel=p.fixed?0.8:v;const out=mkGain(lvl*p.gain*(p.fixed?1:0.35+0.65*Math.pow(v,1.3))*0.32,busFor(p.bus));const a=mkGain(0,out);
@@ -561,7 +589,7 @@ function ensureInst(id){const p=PRESET[id];if(!p||p.kind!=='sampled')return Prom
   instLoading[src]=(async()=>{try{if(!window.INST_DATA||!window.INST_DATA[src])await loadScript('sons/'+src+'.js');
     const D=window.INST_DATA[src];const layers=D.vel.map(()=>[]);
     await Promise.all(D.zones.map(async z=>{const buf=await ctx.decodeAudioData(b64ToBuf(z.d));layers[z.l].push({m:z.m,t:z.t||0,buf,off:onsetOffset(buf),ls:z.ls,le:z.le})}));
-    if(gen!==decodeGen)return;layers.forEach(L=>L.sort((a,b)=>a.m-b.m));inst[src]={vel:D.vel,layers};setLoadNote('')}
+    if(gen!==decodeGen)return;layers.forEach(L=>L.sort((a,b)=>a.m-b.m));inst[src]={vel:D.vel,layers,drum:!!D.drum,alias:D.alias||null};setLoadNote('')}
   catch(e){setLoadNote('Le son « '+p.name+' » est introuvable. Vérifiez le dossier « sons ».')}
   finally{delete instLoading[src];if(btn)btn.classList.remove('loading')}})();return instLoading[src]}
 function setLoadNote(t){const el=$('loadNote');if(el){el.textContent=t;el.hidden=!t}}
@@ -569,8 +597,23 @@ function pickVel(vels,v){const idx=vels.map((x,i)=>i).sort((a,b)=>vels[a]-vels[b
   if(v<=vels[f])return[[f,1]];if(v>=vels[l])return[[l,1]];
   for(let k=0;k<idx.length-1;k++){const a=idx[k],b=idx[k+1];if(v>=vels[a]&&v<=vels[b]){const x=(v-vels[a])/(vels[b]-vels[a]);return[[a,Math.cos(x*Math.PI/2)],[b,Math.sin(x*Math.PI/2)]]}}return[[l,1]]}
 function nearestZone(L,midi){let best=L[0],bd=1e9;for(const z of L){const d=Math.abs(z.m-midi)+(z.m<midi?0.1:0);if(d<bd){bd=d;best=z}}return best}
-function sampledVoice(p,midi,v,lvl,dest){const I=inst[p.src];if(!I)return null;const t=ctx.currentTime;
-  const out=mkGain(lvl*p.gain*(p.fixed?0.8:0.3+0.7*Math.pow(v/127,1.4)),dest||busFor(p.bus));const a=mkGain(0,out);
+function drumVoice(p,I,midi,v,lvl,dest){const key=(I.alias&&I.alias[midi])||midi;const t=ctx.currentTime;
+  let zs=[];
+  // nearest layer that has this key; round robins picked at random
+  const byDist=[...Array(I.layers.length).keys()].sort((a,b)=>Math.abs(I.vel[a]-v)-Math.abs(I.vel[b]-v));
+  for(const li of byDist){zs=I.layers[li].filter(z=>z.m===key);if(zs.length)break}
+  if(!zs.length)return null;const z=zs[Math.floor(Math.random()*zs.length)];
+  if(key===42||key===44)allVoices.forEach(o=>{if(o.drumKey===46&&!o.dead)releaseVoice(o,0.04)});
+  const out=mkGain(lvl*p.gain*(0.3+0.7*v/127),dest||busFor(p.bus));const s=ctx.createBufferSource();s.buffer=z.buf;s.detune.value=(Math.random()-0.5)*14;s.connect(out);s.start(t,z.off);
+  const voice={midi,out,dead:false,noDamp:true,drumKey:key,release(tau){const now=ctx.currentTime;hold(out.gain,now);out.gain.setTargetAtTime(0,now,tau/3);try{s.stop(now+tau*2+0.05)}catch(e){}}};
+  track(voice,s);return voice}
+function sampledVoice(p,midi,v,lvl,dest){const I=inst[p.src];if(!I)return null;if(I.drum)return drumVoice(p,I,midi,v,lvl,dest);const t=ctx.currentTime;
+  const out=mkGain(lvl*p.gain*(p.fixed?0.8:0.3+0.7*Math.pow(v/127,1.4)),dest||busFor(p.bus));let a;
+  if(p.wah){// envelope wah: the pedal opens on each note then settles, harder notes open it further
+    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=3.2;const top=1100+1500*(v/127);
+    bp.frequency.setValueAtTime(380,t);bp.frequency.exponentialRampToValueAtTime(top,t+0.12);bp.frequency.setTargetAtTime(720,t+0.14,0.25);
+    const mg=mkGain(2.6,out);bp.connect(mg);a=mkGain(0,bp);const dry=mkGain(0.18,out);a.connect(dry)}
+  else a=mkGain(0,out);
   const srcs=pickVel(I.vel,v).filter(([,w])=>w>0.03).map(([li,w])=>{const z=nearestZone(I.layers[li],midi);const s=ctx.createBufferSource();s.buffer=z.buf;
     s.playbackRate.value=Math.pow(2,(midi-z.m)/12-z.t/1200);if(z.ls!=null){s.loop=true;s.loopStart=z.ls;s.loopEnd=z.le}
     const wg=mkGain(w,a);s.connect(wg);s.start(t,z.off);return s});
@@ -580,7 +623,7 @@ function sampledVoice(p,midi,v,lvl,dest){const I=inst[p.src];if(!I)return null;c
 function partsFor(midi){if(S.left!=='none'&&midi<S.split)return[[S.left,1,S.octLeft]];const r=[[S.main,1,S.octMain]];if(S.layer!=='none'&&(S.layer!==S.main||S.octLayer!==S.octMain))r.push([S.layer,S.layerLvl/100,S.octLayer]);return r}
 function playOn(note,vel){if(!ctx||ctx.state!=='running')return;const midi=note+S.tr;if(midi<21||midi>108)return;
   let v=127*Math.pow(vel/127,S.touch);if(soft)v*=0.78;v=Math.max(1,Math.min(127,v));
-  (voices.get(midi)||[]).forEach(o=>releaseVoice(o,0.12));
+  (voices.get(midi)||[]).forEach(o=>{if(o.drumKey==null)releaseVoice(o,0.12)});
   const list=(voices.get(midi)||[]).filter(o=>!o.dead);
   for(const[id,l,oc]of partsFor(midi)){const p=PRESET[id];if(!p)continue;const pm=midi+12*(oc||0);if(pm<12||pm>120)continue;const voice=p.kind==='piano'?pianoVoice(pm,v,l):p.kind==='sampled'?sampledVoice(p,pm,v,l):synthVoice(p,pm,v/127,l);if(voice){voice.midi=midi;list.push(voice);allVoices.push(voice)}}
   voices.set(midi,list);
