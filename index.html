@@ -336,7 +336,7 @@ footer a{color:var(--dim)}
 
   </div>
   <div id="mods"></div>
-  <footer>Sons enregistrés libres de droits : Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · jRhodes3d (Jeff Learman, <a href="https://github.com/sfzinstruments/jlearman.jRhodes3d">CC BY 4.0</a>) · Wurlitzer et CP80 (Greg Sullivan, CC BY 3.0) · Grand orgue, saxophone et clavecin : VCSL (Versilian Studios, CC0) · Cordes, cuivres, flûte et harpe : VSCO 2 CE (Versilian Studios, CC0) · Guitares et basse : Karoryfer Samples (CC0) · Guitare classique : tonejs-instruments (CC BY 3.0) · Chœurs : epic-choir de thepok, d’après VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, CC BY 4.0, échantillons mixés et bouclés) · Nappes de synthé : FreePats (CC0) · Synthés et cuivres de synthé : Public Samples, vrais Roland JD-800, Roland Jupiter-4, Novation UltraNova et Elektron Analog-4 enregistrés (domaine public, Unlicense) · Batterie : Big Rusty Drums de Karoryfer (CC0) · Percussions : VCSL (CC0). Fonctionne dans Chrome ou Edge.</footer>
+  <footer>Sons enregistrés libres de droits : Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · jRhodes3d (Jeff Learman, <a href="https://github.com/sfzinstruments/jlearman.jRhodes3d">CC BY 4.0</a>) · Wurlitzer, CP80 et Pianet T (Greg Sullivan, CC BY 3.0) · Grand de scène (Steinway B) et piano droit (Yamaha) : VCSL (Versilian Studios, CC0) · Grand orgue, saxophone et clavecin : VCSL (Versilian Studios, CC0) · Cordes, cuivres, flûte et harpe : VSCO 2 CE (Versilian Studios, CC0) · Guitares et basse : Karoryfer Samples (CC0) · Guitare classique : tonejs-instruments (CC BY 3.0) · Chœurs : epic-choir de thepok, d’après VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, CC BY 4.0, échantillons mixés et bouclés) · Nappes de synthé : FreePats (CC0) · Synthés et cuivres de synthé : Public Samples, vrais Roland JD-800, Roland Jupiter-4, Novation UltraNova et Elektron Analog-4 enregistrés (domaine public, Unlicense) · Batterie : Big Rusty Drums de Karoryfer (CC0) · Percussions : VCSL (CC0). Fonctionne dans Chrome ou Edge.</footer>
 </div>
 
 <script>
@@ -359,7 +359,7 @@ const MEMKEYS=['main','layer','layerLvl','left','split','vol','bri','rev','revTy
 const IRLEN={room:1.1,hall:2.6,church:4.8,shimmer:3.8};
 let filtNode,exprGain,shimSend,droneIn,droneLP,expr=1;
 
-let leslieLfo,leslieDepth,choSend,dlySend,dlyL,dlyR,ctx=null,bus,eq,dry,wet,conv,master,limiter,chorusBus,leslieBus,noiseBuf,driveBus,leadBus,darkBus;
+let leslieLfo,leslieDepth,choSend,dlySend,dlyL,dlyR,ctx=null,bus,eq,dry,wet,conv,master,limiter,chorusBus,leslieBus,noiseBuf,driveBus,leadBus,darkBus,panBus,tremBus,ampBus;
 const buffers={}; // layerId -> {midi:{buf,off}}
 const loaded=new Set();
 const voices=new Map(); // midi -> [voice]
@@ -405,6 +405,12 @@ function buildContext(){
     const d=ctx.createDelay(1);d.delayTime.value=0.34;const fb=ctx.createGain();fb.gain.value=0.28;const dl=ctx.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2600;const dg=ctx.createGain();dg.gain.value=0.22;
     leadBus.connect(hp);hp.connect(pre);pre.connect(ws);ws.connect(mid);mid.connect(cab);cab.connect(cab2);cab2.connect(hp2);hp2.connect(out);out.connect(chorusBus);
     out.connect(d);d.connect(dl);dl.connect(fb);fb.connect(d);dl.connect(dg);dg.connect(chorusBus)}
+  // stage electric piano effects: auto-pan, tremolo and a gently pushed amp
+  panBus=ctx.createGain();{const pn=ctx.createStereoPanner();const l=ctx.createOscillator();l.frequency.value=3.1;const lg=ctx.createGain();lg.gain.value=0.75;l.connect(lg);lg.connect(pn.pan);l.start();panBus.connect(pn);pn.connect(bus)}
+  tremBus=ctx.createGain();{const tg=ctx.createGain();tg.gain.value=0.72;const l=ctx.createOscillator();l.frequency.value=5.6;const lg=ctx.createGain();lg.gain.value=0.28;l.connect(lg);lg.connect(tg.gain);l.start();tremBus.connect(tg);tg.connect(bus)}
+  ampBus=ctx.createGain();{const pre=ctx.createGain();pre.gain.value=2.2;const ws=ctx.createWaveShaper();const c=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;c[i]=Math.tanh(3*x+0.25*x*x)/Math.tanh(3)}ws.curve=c;ws.oversample='4x';
+    const mid=ctx.createBiquadFilter();mid.type='peaking';mid.frequency.value=900;mid.gain.value=3;mid.Q.value=0.8;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=0.7;const out=ctx.createGain();out.gain.value=0.22;
+    ampBus.connect(pre);pre.connect(ws);ws.connect(mid);mid.connect(lp);lp.connect(out);out.connect(panBus)}
   // jazz tone: neck pickup with the tone knob rolled back
   darkBus=ctx.createGain();{const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2300;lp.Q.value=0.4;const g=ctx.createGain();g.gain.value=1.25;darkBus.connect(lp);lp.connect(g);g.connect(bus)}
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.03,ctx.sampleRate);{const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -473,6 +479,12 @@ const PRESETS=[
  {id:'rhodes',cat:0,name:'Rhodes 1977',hint:'Soul, jazz, gospel',kind:'sampled',gain:0.3,rel:0.3},
  {id:'wurli',cat:0,name:'Wurlitzer',hint:'Pop, soul, rock',kind:'sampled',gain:0.27,rel:0.25},
  {id:'cp80',cat:0,name:'Piano de scène CP',hint:'Années 80, variété',kind:'sampled',gain:0.28,rel:0.3},
+ {id:'grandb',cat:0,name:'Grand de scène brillant',hint:'Style Nord : Steinway B, pop, louange, ballade',kind:'sampled',gain:0.58,rel:0.35},
+ {id:'upright',cat:0,name:'Piano droit',hint:'Style Nord : chaud et boisé, soul, pop',kind:'sampled',gain:0.72,rel:0.3},
+ {id:'pianet',cat:0,name:'Pianet T',hint:'Style Nord : années 60, funk, pop',kind:'sampled',gain:0.21,rel:0.12},
+ {id:'rhodes_pan',cat:0,name:'Rhodes panoramique',hint:'Style Nord : le son voyage de gauche à droite',kind:'sampled',src:'rhodes',bus:'pan',gain:0.3,rel:0.3},
+ {id:'rhodes_amp',cat:0,name:'Rhodes saturé',hint:'Style Nord : ampli poussé, funk, rock',kind:'sampled',src:'rhodes',bus:'amp',gain:0.3,rel:0.3},
+ {id:'wurli_trem',cat:0,name:'Wurlitzer trémolo',hint:'Style Nord : soul années 70',kind:'sampled',src:'wurli',bus:'trem',gain:0.3,rel:0.25},
  {id:'ep',cat:0,name:'Piano électrique synthé',hint:'Doux, ballade',bus:'chorus',gain:0.35,build:bEP},
  {id:'dx',cat:0,name:'Piano FM',hint:'Années 80, brillant',bus:'chorus',gain:0.25,build:bDX},
  {id:'harpsi',cat:0,name:'Clavecin',hint:'Baroque',kind:'sampled',gain:0.9,rel:0.15},
@@ -563,7 +575,7 @@ function bPluck(f,v,t,a){const lp=mkLP(400+6000*v,3,a);lp.frequency.setTargetAtT
   adsr(a,t,0.003,1,0.45,0);return{oscs,rel:0.3}}
 function bBell(f,v,t,a,m){const c=mkOsc('sine',f,0,t,a);const md=fm(c,3.5,f,t,f*(0.8+2*v),f*0.1,0.5);const c2=mkOsc('sine',f*2.76,0,t,mkGain(0.12,a));
   adsr(a,t,0.002,1,Math.max(0.6,2.2-(m-60)*0.03),0);return{oscs:[c,md,c2],rel:0.9}}
-function busFor(n){return n==='chorus'?chorusBus:n==='leslie'?leslieBus:n==='drive'?driveBus:n==='lead'?leadBus:n==='dark'?darkBus:bus}
+function busFor(n){return n==='pan'?panBus:n==='trem'?tremBus:n==='amp'?ampBus:n==='chorus'?chorusBus:n==='leslie'?leslieBus:n==='drive'?driveBus:n==='lead'?leadBus:n==='dark'?darkBus:bus}
 function hold(param,t){if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(t);else{const v=param.value;param.cancelScheduledValues(t);param.setValueAtTime(v,t)}}
 function track(voice,node){node.onended=()=>{const i=allVoices.indexOf(voice);if(i>=0)allVoices.splice(i,1);const l=voices.get(voice.midi);if(l){const j=l.indexOf(voice);if(j>=0)l.splice(j,1)}try{voice.out.disconnect()}catch(e){}}}
 function synthVoice(p,midi,v,lvl){const t=ctx.currentTime;const vel=p.fixed?0.8:v;const out=mkGain(lvl*p.gain*(p.fixed?1:0.35+0.65*Math.pow(v,1.3))*0.32,busFor(p.bus));const a=mkGain(0,out);
@@ -828,6 +840,7 @@ paintLearn();
 const EXAMPLES=[
  {name:'Ballade : piano + cordes',s:{main:'piano',layer:'vstrings',layerLvl:45,left:'none',rev:32,revType:'hall'}},
  {name:'Gospel : orgue jazz + basse',s:{main:'organ',layer:'none',left:'ebass',split:54,rev:18,revType:'room',rot:'slow'}},
+ {name:'Ballade : grand de scène',s:{main:'grandb',layer:'none',left:'none',rev:26,revType:'hall'}},
  {name:'Soul : Rhodes',s:{main:'rhodes',layer:'none',left:'none',cho:35,rev:22,revType:'hall'}},
  {name:'Louange : piano + nappe',s:{main:'piano',layer:'pad',layerLvl:40,left:'none',rev:38,revType:'church',dly:14,dlyT:360}},
  {name:'Adoration en Ré : piano + nappe de fond',s:{main:'piano',layer:'none',left:'none',rev:40,revType:'shimmer',dly:18,bpm:72,dlyDiv:'dq',dlyT:625,dOn:true,dKey:2,dSnd:'padnewage',dVox:'pleine',dVol:55,dTone:55}}];
