@@ -28,6 +28,10 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
 h1 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--dim);margin-top:6px}
 .status{display:flex;flex-wrap:wrap;gap:10px}
+.latbox{margin-top:10px;border:1px solid var(--edge);border-radius:12px;padding:10px 12px;font-size:14px}
+.latrow{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.latrow b{text-align:right;flex-shrink:0;max-width:45%}.latrow.tot{font-size:16px;border-top:1px solid var(--edge);margin-top:4px;padding-top:6px}
+.latbar{height:8px;border-radius:4px;background:var(--edge);overflow:hidden;margin:8px 0 6px}.latbar i{display:block;height:100%;width:0;background:#4caf50;transition:width .3s}
+.latverdict{margin:4px 0;font-weight:600}.latadv{margin:4px 0 6px;padding-left:20px}.latadv li{margin:3px 0}
 .pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:999px;padding:8px 14px;font-size:15px;white-space:nowrap}
 .dot{width:12px;height:12px;border-radius:50%;background:#4a443d;flex:none;transition:background .08s}
 .dot.on{background:var(--ok)}.dot.warn{background:var(--gold)}.dot.flash{background:var(--felt2)}
@@ -316,7 +320,16 @@ footer a{color:var(--dim)}
         <div class="stepper"><button class="btn" id="trDown" aria-label="Baisser d'un demi-ton">−</button><output id="trO">0</output><button class="btn" id="trUp" aria-label="Monter d'un demi-ton">+</button></div></div>
       <div class="row"><label>Délai du son</label><span></span>
         <div class="seg" id="lat"><button data-v="fast">Rapide</button><button data-v="normal">Normal</button><button data-v="safe">Sûr</button></div></div>
-      <p class="note">Si vous entendez des craquements, choisissez « Sûr ».</p>
+      <p class="note">« Rapide » donne le son le plus immédiat. Si vous entendez des craquements, prenez « Normal », puis « Sûr ».</p>
+      <div class="latbox" id="latBox">
+        <div class="latrow"><span>Sortie du son (carte son + Windows)</span><b id="latOut">–</b></div>
+        <div class="latrow"><span>Réaction du navigateur (moyenne des dernières notes)</span><b id="latIn">–</b></div>
+        <div class="latrow tot"><span>Retard total estimé</span><b id="latTot">–</b></div>
+        <div class="latbar"><i id="latBar"></i></div>
+        <p class="latverdict" id="latVerdict">Jouez quelques notes sur le clavier pour lancer la mesure.</p>
+        <ul class="latadv" id="latAdv"></ul>
+        <p class="note">Ce chiffre ne voit pas le retard ajouté par un casque ou une enceinte Bluetooth (souvent 150 à 300 ms) : branchez toujours un câble.</p>
+      </div>
     </section>
     <section class="card">
       <h2>Clavier MIDI</h2>
@@ -354,7 +367,8 @@ const LAYERS=[{id:'v10',vel:84},{id:'v16',vel:122},{id:'v3',vel:30},{id:'v7',vel
 const SAMPLE_NOTES={C:0,Ds:3,Fs:6,A:9};
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('piano.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('piano.'+k,JSON.stringify(v))}catch(e){}}};
-const S={vol:store.get('vol',80),rev:store.get('rev',22),bri:store.get('bri',0),touch:store.get('touch',1),tr:store.get('tr',0),lat:store.get('lat','normal'),input:store.get('input','all'),ch:store.get('ch',0),main:store.get('main','piano'),layer:store.get('layer','none'),layerLvl:store.get('layerLvl',50),left:store.get('left','none'),split:store.get('split',54),revType:store.get('revType','hall'),cho:store.get('cho',0),dly:store.get('dly',0),dlyT:store.get('dlyT',360),rot:store.get('rot','slow'),memNav:store.get('memNav','none'),mem:store.get('mem',-1),dOn:false,dKey:store.get('dKey',0),dSnd:store.get('dSnd','padnewage'),dVox:store.get('dVox','pleine'),dVol:store.get('dVol',60),dTone:store.get('dTone',60),dFade:store.get('dFade',4),filt:store.get('filt',0),att:store.get('att',0),relx:store.get('relx',50),mw:store.get('mw','rot'),bpm:store.get('bpm',0),dlyDiv:store.get('dlyDiv','q'),ccmap:store.get('ccmap',{}),chord:store.get('chord','off'),arp:store.get('arp','off'),arpRate:store.get('arpRate',0.5),arpOct:store.get('arpOct',1),arpLatch:store.get('arpLatch',false),octMain:store.get('octMain',0),octLayer:store.get('octLayer',0),octLeft:store.get('octLeft',0),dSnd2:store.get('dSnd2','none'),dMix2:store.get('dMix2',50)};
+const S={vol:store.get('vol',80),rev:store.get('rev',22),bri:store.get('bri',0),touch:store.get('touch',1),tr:store.get('tr',0),lat:store.get('lat','fast'),input:store.get('input','all'),ch:store.get('ch',0),main:store.get('main','piano'),layer:store.get('layer','none'),layerLvl:store.get('layerLvl',50),left:store.get('left','none'),split:store.get('split',54),revType:store.get('revType','hall'),cho:store.get('cho',0),dly:store.get('dly',0),dlyT:store.get('dlyT',360),rot:store.get('rot','slow'),memNav:store.get('memNav','none'),mem:store.get('mem',-1),dOn:false,dKey:store.get('dKey',0),dSnd:store.get('dSnd','padnewage'),dVox:store.get('dVox','pleine'),dVol:store.get('dVol',60),dTone:store.get('dTone',60),dFade:store.get('dFade',4),filt:store.get('filt',0),att:store.get('att',0),relx:store.get('relx',50),mw:store.get('mw','rot'),bpm:store.get('bpm',0),dlyDiv:store.get('dlyDiv','q'),ccmap:store.get('ccmap',{}),chord:store.get('chord','off'),arp:store.get('arp','off'),arpRate:store.get('arpRate',0.5),arpOct:store.get('arpOct',1),arpLatch:store.get('arpLatch',false),octMain:store.get('octMain',0),octLayer:store.get('octLayer',0),octLeft:store.get('octLeft',0),dSnd2:store.get('dSnd2','none'),dMix2:store.get('dMix2',50)};
+if(!store.get('latV2',false)){S.lat='fast';store.set('lat','fast');store.set('latV2',true)} // 2026-12 : tout le monde passe en faible latence une fois
 const MEMKEYS=['main','layer','layerLvl','left','split','vol','bri','rev','revType','cho','dly','dlyT','rot','touch','tr','filt','att','relx','bpm','dlyDiv','dOn','dKey','dSnd','dVox','dVol','dTone','dFade','chord','arp','arpRate','arpOct','arpLatch','octMain','octLayer','octLeft','dSnd2','dMix2'];
 const IRLEN={room:1.1,hall:2.6,church:4.8,shimmer:3.8};
 let filtNode,exprGain,shimSend,droneIn,droneLP,expr=1;
@@ -381,7 +395,9 @@ function buildContext(){
   dry=ctx.createGain();wet=ctx.createGain();conv=ctx.createConvolver();conv.buffer=makeIR(ctx,IRLEN[S.revType]||2.6);
   const pre=ctx.createBiquadFilter();pre.type='highpass';pre.frequency.value=180;
   master=ctx.createGain();
-  limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-4;limiter.knee.value=4;limiter.ratio.value=14;limiter.attack.value=0.002;limiter.release.value=0.2;
+  if(S.lat==='fast'){// le compresseur de Chrome retarde tout de 6 ms : en mode Rapide, un écrêteur doux sans délai protège les enceintes
+    limiter=ctx.createWaveShaper();const c=new Float32Array(4097),k=0.7;for(let i=0;i<4097;i++){const x=i/2048-1,a=Math.abs(x);c[i]=Math.sign(x)*(a<=k?a:k+(1-k)*Math.tanh((a-k)/(1-k)))}limiter.curve=c;limiter.oversample='none'}
+  else{limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-4;limiter.knee.value=4;limiter.ratio.value=14;limiter.attack.value=0.002;limiter.release.value=0.2}
   // chorus bus: dry + two modulated delays panned left/right
   chorusBus=ctx.createGain();chorusBus.connect(bus);
   [[-0.8,0.31,0.0042],[0.8,0.47,0.0055]].forEach(([pan,rate,base])=>{const d=ctx.createDelay(0.05);d.delayTime.value=base;const l=ctx.createOscillator();l.frequency.value=rate;const lg=ctx.createGain();lg.gain.value=0.0018;l.connect(lg);lg.connect(d.delayTime);l.start();const pn=ctx.createStereoPanner();pn.pan.value=pan;const g=ctx.createGain();g.gain.value=0.55;chorusBus.connect(d);d.connect(g);g.connect(pn);pn.connect(bus)});
@@ -450,8 +466,30 @@ function applySound(){if(!ctx)return;const t=ctx.currentTime;
 const attS=()=>Math.pow(S.att/100,2)*4,relM=()=>Math.pow(2,(S.relx-50)/25);
 function applyRot(){if(!ctx)return;const t=ctx.currentTime,f=S.rot==='fast';leslieLfo.frequency.cancelScheduledValues(t);leslieLfo.frequency.setTargetAtTime(f?6.4:0.8,t,f?0.35:0.7);leslieDepth.gain.setTargetAtTime(f?0.18:0.1,t,0.5)}
 let irType=null;function applyRev(){if(!ctx)return;applySound();if(irType===S.revType)return;irType=S.revType;conv.buffer=makeIR(ctx,IRLEN[S.revType]||2.6)}
-function showAudio(){if(!ctx)return;const on=ctx.state==='running';$('audioDot').className='dot '+(on?'on':'warn');$('audioTxt').textContent=on?'Son : allumé':'Son : en pause';
-  const ms=((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000;$('latTxt').textContent=ms?'Délai : '+Math.round(ms)+' ms':'Délai : –'}
+function showAudio(){if(!ctx)return;const on=ctx.state==='running';$('audioDot').className='dot '+(on?'on':'warn');$('audioTxt').textContent=on?'Son : allumé':'Son : en pause';showLat()}
+/* mesure du retard : sortie audio (rapportée par le navigateur) + temps entre l'arrivée de la note et son traitement */
+const latIn=[];let latPaintT=0;
+function latNote(e){if(!e.timeStamp)return;const ms=performance.now()-e.timeStamp;if(ms<0||ms>1000)return;latIn.push(ms);if(latIn.length>30)latIn.shift();
+  if(!latPaintT)latPaintT=setTimeout(()=>{latPaintT=0;showLat()},400)}
+function outMs(){return ctx?((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000:0}
+function showLat(){const out=outMs();const inAvg=latIn.length?latIn.reduce((a,b)=>a+b,0)/latIn.length:null,inMax=latIn.length?Math.max(...latIn):null;
+  const tot=out+(inAvg||0);$('latTxt').textContent=out?'Délai : '+Math.round(tot)+' ms':'Délai : –';
+  if(!$('latOut'))return;
+  $('latOut').textContent=out?Math.round(out)+' ms':'inconnu';
+  $('latIn').textContent=inAvg==null?'–':Math.round(inAvg)+' ms (pire : '+Math.round(inMax)+' ms)';
+  $('latTot').textContent=out?Math.round(tot)+' ms':'–';
+  const col=tot<=15?'#4caf50':tot<=30?'#8bc34a':tot<=60?'#ff9800':'#f44336';const bar=$('latBar');bar.style.width=Math.min(100,tot/1.2)+'%';bar.style.background=col;
+  const v=!out?'Le navigateur ne donne pas encore la mesure : jouez une note.':tot<=15?'Excellent : on ne sent pas de retard.':tot<=30?'Bon : un très léger retard, la plupart des pianistes ne le sentent pas.':tot<=60?'Retard perceptible : suivez les conseils ci-dessous.':'Trop de retard : suivez les conseils ci-dessous.';
+  $('latVerdict').textContent=v;$('latVerdict').style.color=out?col:'';
+  const adv=[];
+  if(S.lat!=='fast')adv.push('Choisissez « Rapide » juste au-dessus (gagne souvent 10 à 30 ms).');
+  if(out>80)adv.push('Ce retard ressemble à un casque ou une enceinte Bluetooth, ou à une sortie par l’écran (HDMI). Branchez un casque ou des enceintes avec un câble sur l’ordinateur.');
+  else if(out>25&&S.lat==='fast')adv.push('La carte son intégrée de Windows est lente. Une petite carte son USB (par exemple Behringer UMC22) fait descendre le retard sous 10 ms.');
+  if(inMax!=null&&(inAvg>8||inMax>25))adv.push('L’ordinateur met du temps à réagir : fermez les autres onglets et programmes, branchez le PC sur secteur et choisissez « Performances optimales » dans les réglages d’alimentation de Windows.');
+  adv.push('Baissez à fond le volume du PSR-SX600 : si vous entendez aussi son propre son, le moindre retard de l’ordinateur devient très gênant.');
+  adv.push('Utilisez la version installée (icône sur le Bureau) plutôt qu’un onglet au milieu d’autres.');
+  $('latAdv').innerHTML=adv.map(t=>'<li>'+t+'</li>').join('')}
+setInterval(()=>{if(document.visibilityState==='visible'&&ctx&&ctx.state==='running')showLat()},3000);
 
 /* ---------- sample loading ---------- */
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error(src));document.head.appendChild(s)})}
@@ -651,11 +689,13 @@ function genOn(n,v){const c=refc.get(n)||0;refc.set(n,c+1);playOn(n,v)}
 function genOff(n){const c=(refc.get(n)||1)-1;if(c<=0){refc.delete(n);playOff(n)}else refc.set(n,c)}
 const arpHeld=new Map();let arpLatched=false,arpTimer=0,arpIdx=0,arpDir=1,arpNext=0;
 function arpOn(){return S.arp!=='off'}
-function noteOn(note,vel){PDS._emit('on',note,vel);const right=rightZone(note);
+function noteOn(note,vel){noteOnCore(note,vel);PDS._emit('on',note,vel)}
+function noteOff(note){noteOffCore(note);PDS._emit('off',note,0)}
+function noteOnCore(note,vel){const right=rightZone(note);
   const ns=(right&&S.chord!=='off'?CHORDS[S.chord]:[0]).map(i=>note+i).filter(n=>n+S.tr>=21&&n+S.tr<=108);
   if(right&&arpOn()){if(S.arpLatch&&arpLatched&&![...arpHeld.values()].some(h=>h.down)){arpHeld.clear()}arpLatched=true;arpHeld.set(note,{ns,vel,down:true});arpStart();return}
   srcMap.set(note,ns);ns.forEach((n,i)=>genOn(n,i?vel*0.85:vel))}
-function noteOff(note){PDS._emit('off',note,0);const h=arpHeld.get(note);if(h){h.down=false;if(!S.arpLatch)arpHeld.delete(note);if(!arpHeld.size)arpStop();return}
+function noteOffCore(note){const h=arpHeld.get(note);if(h){h.down=false;if(!S.arpLatch)arpHeld.delete(note);if(!arpHeld.size)arpStop();return}
   const ns=srcMap.get(note);if(ns){srcMap.delete(note);ns.forEach(genOff)}else playOff(note)}
 function arpPool(){let pool=[];arpHeld.forEach(h=>h.ns.forEach(n=>pool.push([n,h.vel])));pool.sort((a,b)=>a[0]-b[0]);
   const out=[];for(let o=0;o<S.arpOct;o++)pool.forEach(([n,v])=>{if(n+12*o+S.tr<=108)out.push([n+12*o,v])});return out}
@@ -697,10 +737,11 @@ document.addEventListener('keyup',e=>{if(e.target.tagName==='INPUT')return;if(e.
 
 /* ---------- MIDI ---------- */
 let midiAccess=null,flashT=0;
-function midiMessage(e){const d=e.data;if(!d||d.length<1)return;const st=d[0];if(st>=0xF0)return;
+function midiFlash(){const dot=$('midiDot');if(dot.className!=='dot flash')dot.className='dot flash';clearTimeout(flashT);flashT=setTimeout(()=>dot.className='dot on',70)}
+function midiMessage(e){try{midiIn(e)}finally{if(e.data&&e.data[0]<0xF0)midiFlash()}}
+function midiIn(e){const d=e.data;if(!d||d.length<1)return;const st=d[0];if(st>=0xF0)return;
   const ch=st&15;if(S.ch&&ch!==S.ch-1)return;const type=st&0xF0;
-  const dot=$('midiDot');dot.className='dot flash';clearTimeout(flashT);flashT=setTimeout(()=>dot.className='dot on',70);
-  if(type===0x90&&d[2]>0)noteOn(d[1],d[2]);
+  if(type===0x90&&d[2]>0){noteOn(d[1],d[2]);latNote(e)}
   else if(type===0x80||(type===0x90&&d[2]===0))noteOff(d[1]);
   else if(type===0xC0){if(S.memNav==='pc'&&d[1]<mems.length)applyMem(d[1])}
   else if(type===0xB0){const c=d[1],v=d[2];
