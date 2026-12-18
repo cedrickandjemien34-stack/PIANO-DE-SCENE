@@ -389,7 +389,9 @@ function makeIR(c,sec){const r=c.sampleRate,n=Math.floor(r*sec),ir=c.createBuffe
   return ir}
 function latencyHint(){return S.lat==='fast'?0:S.lat==='safe'?'playback':'interactive'}
 function buildContext(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:latencyHint()});
+  const AC=window.AudioContext||window.webkitAudioContext;
+  // mode Rapide : blocs de calcul de 64 échantillons au lieu de 128 (Chrome 153 et plus ; ignoré ailleurs)
+  try{ctx=new AC(S.lat==='fast'?{latencyHint:0,renderSizeHint:64}:{latencyHint:latencyHint()})}catch(e){ctx=new AC({latencyHint:latencyHint()})}
   bus=ctx.createGain();
   eq=ctx.createBiquadFilter();eq.type='highshelf';eq.frequency.value=3200;
   dry=ctx.createGain();wet=ctx.createGain();conv=ctx.createConvolver();conv.buffer=makeIR(ctx,IRLEN[S.revType]||2.6);
@@ -486,6 +488,8 @@ function showLat(){const out=outMs();const inAvg=latIn.length?latIn.reduce((a,b)
   if(out>80)adv.push('Ce retard ressemble à un casque ou une enceinte Bluetooth, ou à une sortie par l’écran (HDMI). Branchez un casque ou des enceintes avec un câble sur l’ordinateur.');
   else if(out>25&&S.lat==='fast')adv.push('La carte son intégrée de Windows est lente. Une petite carte son USB (par exemple Behringer UMC22) fait descendre le retard sous 10 ms.');
   if(inMax!=null&&(inAvg>8||inMax>25))adv.push('L’ordinateur met du temps à réagir : fermez les autres onglets et programmes, branchez le PC sur secteur et choisissez « Performances optimales » dans les réglages d’alimentation de Windows.');
+  if(out>8)adv.push('Ouvrez l’application avec l’icône « Piano de scène » du Bureau (version 6 ou plus) : elle prend la carte son pour elle seule (mode exclusif), ce qui enlève le tampon de Windows.');
+  if(out>8)adv.push('Branchez l’AudioBox directement sur l’ordinateur, pas sur le hub USB. Dans Windows (Paramètres > Son > AudioBox > Propriétés), désactivez les « Améliorations audio ».');
   adv.push('Baissez à fond le volume du PSR-SX600 : si vous entendez aussi son propre son, le moindre retard de l’ordinateur devient très gênant.');
   adv.push('Utilisez la version installée (icône sur le Bureau) plutôt qu’un onglet au milieu d’autres.');
   $('latAdv').innerHTML=adv.map(t=>'<li>'+t+'</li>').join('')}
