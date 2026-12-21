@@ -11,6 +11,9 @@
      PDS.noteOn(n,v) / PDS.noteOff(n) -> comme si l'on jouait la touche (son courant + onNote)
      PDS.lightKey(n,bool)             -> allume une touche du grand clavier (onglet Jouer)
      PDS.mems (lecture) [{name,s:{dKey,tr,dOn,...}}], PDS.applyMem(i), PDS.addMem(nom, réglagesPartiels) -> index
+     PDS.bpm (lecture/écriture, 0 = pas de tempo) et PDS.onTempo(fn(bpm)) -> tempo commun (écho, arpégiateur, métronome)
+     PDS.out -> dernier nœud audio avant la sortie (pour enregistrer) ; change si l'on change le réglage de délai
+     PDS.onPedal(fn(bool)) -> pédale forte enfoncée / relâchée
      PDS.mem -> index de la mémoire courante (-1 si aucune)   PDS.tr -> transposition en demi-tons
      document 'pds:mem' (événement) -> la liste ou la mémoire courante a changé
      PDS.stepHook=fn(d) -> appelé avant chaque « mémoire suivante/précédente » (flèches, pédale, mode scène) ; renvoyer true pour l'intercepter (Grilles)
