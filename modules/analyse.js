@@ -285,13 +285,21 @@ const CSS=`
 .ana-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ana-row label{display:flex;gap:6px;align-items:center;font-size:14px}
 .ana-row select{font:inherit}
-.ana-now{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.ana-big{font-size:clamp(34px,5vw,60px);font-weight:700;line-height:1;min-width:4ch;color:var(--ink,#fff)}
-.ana-next{font-size:20px;opacity:.55}
-.ana-kb{display:flex;position:relative;height:70px;user-select:none}
-.ana-kb span{width:18px;height:70px;border:1px solid #222;background:#f4f1ea;border-radius:0 0 3px 3px;box-sizing:border-box}
-.ana-kb span.k{position:absolute;width:12px;height:44px;background:#222;z-index:1;border-color:#000}
+.ana-stick{position:sticky;top:var(--ana-top,0px);z-index:5;background:var(--panel,#171513);margin:0 -4px;padding:8px 4px 10px;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 10px 14px -10px #000c;display:flex;flex-direction:column;gap:8px}
+.ana-play{display:flex;gap:12px;align-items:center}
+.ana-play audio{flex:1;min-width:0}.ana-play video{width:min(46%,320px);max-height:180px;background:#000;border-radius:10px}
+.ana-now{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.ana-names{display:flex;align-items:baseline;gap:14px;min-width:0}
+.ana-big{font-size:clamp(30px,5vw,58px);font-weight:700;line-height:1;color:var(--ink,#fff);white-space:nowrap}
+.ana-next{font-size:clamp(15px,2vw,20px);opacity:.55;white-space:nowrap}
+.ana-kb{position:relative;flex:1 1 420px;min-width:260px;height:clamp(54px,9vw,78px);user-select:none}
+.ana-kb span{position:absolute;top:0;height:100%;border:1px solid #222;background:#f4f1ea;border-radius:0 0 3px 3px;box-sizing:border-box}
+.ana-kb span.k{height:62%;background:#222;z-index:1;border-color:#000}
 .ana-kb span.on{background:var(--gold,#d4af37)!important}.ana-kb span.lh{background:#5ea0ff!important}
+.ana-legend{font-size:12px;opacity:.65}.ana-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
+.ana-c{scroll-margin-top:calc(var(--ana-top,0px) + var(--ana-stick,200px) + 12px)}
+@media(max-width:700px){.ana-play{flex-direction:column;align-items:stretch}.ana-play video{width:100%;max-height:130px}.ana-kb{flex-basis:100%}}
+@media(max-height:560px){.ana-stick{position:static}}
 .ana-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .ana-bar4{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 6px 4px;display:flex;gap:4px;min-height:44px;position:relative}
 .ana-bar4 .ana-n{position:absolute;top:1px;left:5px;font-size:10px;opacity:.4}
@@ -312,6 +320,7 @@ const CSS=`
 function h(html){const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
 let el={};
 function init(sec,PDS){P=PDS;root=sec;load();
+  addEventListener('resize',()=>placeStick());
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
   sec.innerHTML=`<div class="card ana-wrap">
    <div><h2 style="margin:0 0 4px">🎧 Analyse d'un morceau</h2>
@@ -387,8 +396,10 @@ function paint(){if(!cur){el.res.hidden=true;return}el.res.hidden=false;const ke
   el.res.innerHTML=`<div class="ana-wrap">
    <div class="ana-head"><h2>${esc(cur.name)}</h2><span class="ana-pill">Tonalité <b>${esc(kn)}</b></span><span class="ana-pill">Tempo <b>${Math.round(O.bpb===8?F.bpm/2:F.bpm)}</b></span>
      <span class="ana-pill">Accord <b>${F.tuning>=0?'+':''}${Math.round(F.tuning*100)}</b> cents</span></div>
-   ${audioURL?`<${cur.video?'video':'audio'} id="anaPlayer" src="${audioURL}" controls preload="auto" style="${cur.video?'width:min(100%,480px);max-height:270px;background:#000;border-radius:10px':'width:100%'}"></${cur.video?'video':'audio'}>`:`<div class="ana-note">Pour réécouter en suivant les accords, rechargez le fichier « ${esc(cur.file||'')} ».</div>`}
-   <div class="ana-now"><div class="ana-big" id="anaBig">—</div><div class="ana-next" id="anaNext"></div><div class="ana-kb" id="anaKb"></div></div>
+   <div class="ana-stick" id="anaStick">
+   ${audioURL?`<div class="ana-play"><${cur.video?'video':'audio'} id="anaPlayer" src="${audioURL}" controls preload="auto"></${cur.video?'video':'audio'}></div>`:`<div class="ana-note">Pour réécouter en suivant les accords, rechargez le fichier « ${esc(cur.file||'')} ».</div>`}
+   <div class="ana-now"><div class="ana-names"><div class="ana-big" id="anaBig">—</div><div class="ana-next" id="anaNext"></div></div><div class="ana-kb" id="anaKb"></div></div>
+   <div class="ana-legend"><i style="background:#5ea0ff"></i>main gauche (basse)<i style="background:var(--gold,#d4af37)"></i>main droite</div></div>
    <div class="ana-row">
      <label>Richesse <select id="anaRich"><option value="1">Simple</option><option value="2">Riche</option><option value="3">Gospel très riche</option></select></label>
      <label>Changements <select id="anaSw"><option value="0.9">Moins</option><option value="0.55">Normal</option><option value="0.3">Plus</option></select></label>
@@ -418,15 +429,22 @@ function paint(){if(!cur){el.res.hidden=true;return}el.res.hidden=false;const ke
   q('#anaToGrid').onclick=toGrilles;q('#anaCopy').onclick=()=>{const t=gridText();navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>P.toast&&P.toast('Grille copiée'),()=>prompt('Grille :',t))};
   q("#anaTrDn").onclick=()=>transpose(-1);q("#anaTrUp").onclick=()=>transpose(1);
   q('#anaReset').onclick=()=>{if(!Object.keys(cur.edits||{}).length)return;if(!confirm('Effacer vos corrections pour ce morceau ?'))return;cur.edits={};saveLib();paint()};
-  drawKb([]);lastSeg=-1;tick()}
+  drawKb([]);lastSeg=-1;tick();placeStick();setTimeout(placeStick,300)}
 let lastTap=-1,lastSeg=-1;
 function keyAt(b){let k=cur.key;(cur.mods||[]).forEach(m=>{if(b>=m.b)k=m.key});if(cur.keyFix!=null&&!(cur.mods||[]).length)k=cur.keyFix;return k}
 function fmt(t){t=Math.max(0,t);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function hear(s){if(!s||s.nc||!P)return;const v=voicing(s);P.ensureAudio().then(()=>{P.stopAll&&P.stopAll();P.play(v.all,{dur:1.6,vel:80})}).catch(()=>{})}
-function drawKb(notes,lh){const k=el.res.querySelector('#anaKb');if(!k)return;const lo=36,hi=84;let x=0,html='';
+function drawKb(notes,lh){const k=el.res.querySelector('#anaKb');if(!k)return;const lo=36,hi=84;
+  let W=0;for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(m%12))W++;const w=100/W;let x=0,html='';
   for(let m=lo;m<=hi;m++){const blk=[1,3,6,8,10].includes(m%12);const on=notes.includes(m),l=lh&&lh.includes(m);
-    if(blk)html+=`<span class="k${on?' on':''}${l?' lh':''}" style="left:${x-6}px"></span>`;else{html+=`<span class="${on?'on':''}${l?' lh':''}"></span>`;x+=18}}
-  k.innerHTML=html;k.style.width=x+'px'}
+    if(blk)html+=`<span class="k${on?' on':''}${l?' lh':''}" style="left:${(x-0.32)*w}%;width:${0.64*w}%"></span>`;
+    else{html+=`<span class="${on?'on':''}${l?' lh':''}" style="left:${x*w}%;width:${w}%"></span>`;x++}}
+  k.innerHTML=html}
+/* le bloc lecteur + accord + clavier reste collé sous la barre du haut de l'application */
+function placeStick(){const st=el.res&&el.res.querySelector('#anaStick');if(!st)return;let top=0;
+  document.querySelectorAll('.sticky,#topSticky,header').forEach(h=>{if(h===st||h.contains(st))return;const cs=getComputedStyle(h);
+    if((cs.position==='sticky'||cs.position==='fixed')&&h.offsetHeight&&cs.top!=='auto')top=Math.max(top,Math.round((parseFloat(cs.top)||0)+h.offsetHeight))});
+  root.style.setProperty('--ana-top',top+'px');root.style.setProperty('--ana-stick',st.offsetHeight+'px')}
 function mark(si){const segs=segsWithEdits();el.res.querySelectorAll('.ana-c.ana-cur').forEach(c=>c.classList.remove('ana-cur'));
   el.res.querySelectorAll(`.ana-c[data-s="${si}"]`).forEach(c=>c.classList.add('ana-cur'));const s=segs[si];
   const big=el.res.querySelector('#anaBig'),nx=el.res.querySelector('#anaNext');if(!big)return;
@@ -436,7 +454,8 @@ function tick(){const pl=el.res&&el.res.querySelector('#anaPlayer');if(!pl||!cur
   let b=0,lo=0,hi=bt.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(bt[m]<=t+0.03){b=m;lo=m+1}else hi=m-1}
   const segs=segsWithEdits();const si=segs.findIndex(s=>b>=s.b0&&b<s.b1);
   if(si!==lastSeg){lastSeg=si;mark(si);if(!pl.paused&&O.snd)hear(segs[si]);
-    const c=el.res.querySelector('.ana-c.ana-cur');if(c&&!pl.paused){const r=c.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-40)c.scrollIntoView({block:'center',behavior:'smooth'})}}}
+    const c=el.res.querySelector('.ana-c.ana-cur');if(c&&!pl.paused){const st=el.res.querySelector('#anaStick'),sb=st?st.getBoundingClientRect().bottom:0;const r=c.getBoundingClientRect();
+      if(r.top<sb+8||r.bottom>innerHeight-40)c.scrollIntoView({block:'start',behavior:'smooth'})}}}
 function loop(){cancelAnimationFrame(raf);const pl=el.res.querySelector('#anaPlayer');const f=()=>{tick();if(pl&&!pl.paused&&pl.isConnected)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
 function stopPlay(){cancelAnimationFrame(raf);const pl=el.res&&el.res.querySelector('#anaPlayer');if(pl)pl.pause()}
 
@@ -480,5 +499,5 @@ function paintLib(){if(!LIB.length){el.lib.innerHTML='';return}
 
 /* accès pour les tests (navigateur sans interface) */
 window.PDSAnalyse={ENGINE,label,chordName,parseName,voicing,gridText:()=>cur&&gridText(),analyzeFile,get cur(){return cur},get F(){return F}};
-if(window.PDS&&PDS.register)PDS.register({id:'analyse',titre:'Analyse',icone:'🎧',init,show(){},hide(){stopPlay()}});
+if(window.PDS&&PDS.register)PDS.register({id:'analyse',titre:'Analyse',icone:'🎧',init,show(){setTimeout(placeStick,50)},hide(){stopPlay()}});
 })();
