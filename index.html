@@ -1142,7 +1142,7 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
  PDS._started=()=>{midiStarted=true};
  Object.defineProperty(PDS,'mem',{get:()=>S.mem});Object.defineProperty(PDS,'tr',{get:()=>S.tr});
  {const pm=paintMems;paintMems=function(){pm();document.dispatchEvent(new CustomEvent('pds:mem'))}}
- ['grilles','analyse','accords','oreille','planning','metronome','enregistreur'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
+ ['grilles','analyse','accords','oreille','planning','metronome','enregistreur','sauvegarde'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
 }
 /* ---------- écran du haut, sous-onglets ---------- */
 {const SUBS=[['memoires','📋','Chants (mémoires)'],['nappe','🌫️','Nappe de fond'],['couches','➕','2e son et main gauche'],['effets','🎚️','Volume et effets'],['arpeges','🔁','Arpèges et accords auto'],['reglages','⚙️','Réglages et clavier']];
@@ -1158,7 +1158,7 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
  watch('memTitle',()=>{$('ecMem').textContent=$('memTitle').textContent});
  watch('trO',()=>{const v=$('trO').textContent;$('ecTr').textContent=v;$('ecTr').classList.toggle('on',v!=='0')});
  watch('dOn',()=>{const on=S.dOn,b=$('ecPad');b.setAttribute('aria-pressed',String(on));b.classList.toggle('live',on);b.textContent=on?'Nappe · '+NN[((S.dKey+S.tr)%12+12)%12]:'Nappe'});
- $('ecMem').parentNode.addEventListener('click',()=>{PDS.show('jouer');showSub('memoires');$('sp-memoires').scrollIntoView({behavior:'smooth',block:'start'})});
+ $('ecMem').parentNode.addEventListener('click',()=>{PDS.show('jouer');showSub('memoires');{const st=$('topSticky'),off=getComputedStyle(st).position==='sticky'?st.offsetHeight+12:12;window.scrollTo({top:$('subtabs').getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'})}});
  document.body.dataset.tab='jouer';paintEcSnd()}
 {const c=document.querySelector('#mod-jouer .case'),b=$('kbTog');const set=on=>{c.classList.toggle('small',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'Agrandir le clavier':'Réduire le clavier'};
  set(localStorage.getItem('pds.kbsmall')==='1');b.onclick=()=>{const on=!c.classList.contains('small');set(on);try{localStorage.setItem('pds.kbsmall',on?'1':'0')}catch(e){}}}
