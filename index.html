@@ -15,10 +15,10 @@
 /* VOICE work instrument for the stage: calm, legible from a metre away
    IDEA the fallboard and keybed of a black lacquered concert grand
    PICTURE the full 88-key keyboard, lit live by what is played, pedal under it
-   COLOUR lacquer black ground, ivory ink, damper-felt red for active, soft gold for status
+   COLOUR lacquer black ground, ivory ink, blue for active (choix de CED, 2026-12), soft gold for status
    TYPE Schibsted Grotesk 700 + Schibsted Grotesk
    LAYOUT laptop: status strip, keyboard full width, big controls in a 3-col panel; phone: stacked */
-:root{color-scheme:dark;--bg:#0d0c0b;--panel:#171513;--edge:#2c2824;--ink:#f2ede3;--dim:#a39b8e;--felt:#c3242f;--felt2:#e8505a;--gold:#d9b25f;--ok:#5fbf7a}
+:root{color-scheme:dark;--bg:#0d0c0b;--panel:#171513;--edge:#2c2824;--ink:#f2ede3;--dim:#a39b8e;--felt:#2f6fdc;--felt2:#5ea0ff;--bad:#e8505a;--gold:#d9b25f;--ok:#5fbf7a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -40,9 +40,9 @@ h1 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var
 .fallboard b{letter-spacing:.04em;font-weight:600}
 .kb{position:relative;height:clamp(110px,16vw,200px);display:flex;user-select:none;touch-action:none;border-top:4px solid var(--felt)}
 .w{flex:1;background:linear-gradient(#fbf8f1,#e9e3d6);border:1px solid #6d665c;border-top:0;border-radius:0 0 4px 4px;position:relative;cursor:pointer}
-.w.on{background:linear-gradient(#f7c9c9,var(--felt2))}
+.w.on{background:linear-gradient(#cfe0ff,var(--felt2))}
 .b{position:absolute;top:0;height:62%;background:linear-gradient(#2a2724,#050505);border:1px solid #000;border-top:0;border-radius:0 0 3px 3px;z-index:2;cursor:pointer}
-.b.on{background:linear-gradient(#7d1219,var(--felt))}
+.b.on{background:linear-gradient(#123a7a,var(--felt))}
 .w .c{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#8a8275}
 .pedals{display:flex;justify-content:center;gap:clamp(18px,4vw,40px);margin-top:16px}
 .pedal{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--dim)}
@@ -72,7 +72,7 @@ select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0f0e0
 .btn:hover{background:#322d29}.btn:active{transform:translateY(1px)}
 .btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .btn.big{width:100%;background:var(--felt);border-color:var(--felt);min-height:54px;font-size:18px}
-.btn.big:hover{background:#d2333e}
+.btn.big:hover{background:#3b7ce6}
 .note{font-size:14px;color:var(--dim);margin:10px 0 0}
 .msg{margin-top:14px;padding:12px 14px;border-radius:10px;background:#2a1d10;border:1px solid #6b4d1f;color:#f3dcae;font-size:15px}
 .msg[hidden]{display:none}
@@ -97,7 +97,7 @@ footer a{color:var(--dim)}
 .snd small{display:block;font-size:13px;color:var(--dim);margin-top:2px}
 .snd:hover{background:#1f1c19}
 .snd[aria-pressed=true]{background:var(--felt);border-color:var(--felt)}
-.snd[aria-pressed=true] small{color:#f6d7d9}
+.snd[aria-pressed=true] small{color:#d7e6ff}
 .snd:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mem{margin-top:18px}
 .memnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -113,7 +113,7 @@ footer a{color:var(--dim)}
 .memtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
 .memtools input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:#0f0e0d;border:1px solid var(--edge);border-radius:8px;padding:10px 12px;min-height:46px;flex:1 1 220px}
 .memtools .btn{font-size:15px}
-.memtools .btn.danger{border-color:#7a2a2f}
+.memtools .btn.danger{border-color:#2c4f8a}
 .memtools select{width:auto;flex:0 1 auto}
 .memtools label{font-size:14px;color:var(--dim)}
 .parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
@@ -192,7 +192,7 @@ body[data-tab]:not([data-tab=jouer]) .ecran{display:none}
 .ec-tr{display:flex;flex-direction:column;align-items:center}
 .ec-tr .stepper{gap:4px}.ec-tr .btn{min-width:40px;padding:0}
 .ec-tr output{min-width:30px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.ec-tr output.on{color:var(--gold)}
-.ec-stop{border-color:#7a2a2f!important}
+.ec-stop{border-color:#2c4f8a!important}
 .case{padding:10px 12px 12px}.fallboard{padding-bottom:8px}
 .kb{height:clamp(90px,10.5vw,150px)}
 .pedals{margin-top:10px}.pedal i{height:16px}
@@ -206,7 +206,7 @@ body[data-tab]:not([data-tab=jouer]) .ecran{display:none}
 .fam:hover{background:#1f1c19}
 .fam.has{border-color:var(--felt)}
 .fam[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1a1408}
-.fam[aria-selected=true] .fs{color:#7d1219}
+.fam[aria-selected=true] .fs{color:#123a7a}
 .fam:focus-visible,.subtabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
 .subtabs button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer}

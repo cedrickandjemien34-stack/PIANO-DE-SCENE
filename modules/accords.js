@@ -172,13 +172,13 @@ const css=`
 .acc-b .acc-dot{bottom:8px}
 .acc-dot.g{background:#4f8fd6;color:#fff}.acc-dot.d{background:var(--gold);color:#1a1408}
 .acc-w.on,.acc-b.on{background:linear-gradient(#cfe9d6,#5fbf7a)}
-.acc-w.bad,.acc-b.bad{background:linear-gradient(#f7c9c9,var(--felt2))}
+.acc-w.bad,.acc-b.bad{background:linear-gradient(#f7c9c9,var(--bad))}
 .acc-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--dim);margin-top:6px}
 .acc-legend span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:99px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .acc-train{display:grid;gap:10px}
 .acc-ask{font-size:clamp(26px,5vw,40px);font-weight:700;line-height:1.1}
 .acc-ask small{display:block;font-size:16px;font-weight:400;color:var(--dim);margin-top:4px}
-.acc-fb{min-height:26px;font-size:17px}.acc-fb.ok{color:var(--ok)}.acc-fb.bad{color:var(--felt2)}
+.acc-fb{min-height:26px;font-size:17px}.acc-fb.ok{color:var(--ok)}.acc-fb.bad{color:var(--bad)}
 .acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .acc-res{font-size:18px}
 .acc-note{color:var(--dim);font-size:14px;margin:0}
