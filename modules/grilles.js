@@ -299,8 +299,9 @@ PDS.register({id:'grilles',titre:'Grilles',icone:'📜',
     big=e.querySelector('.grl-bigc');bigSub=e.querySelector('.grl-sub');
     e.querySelectorAll('[data-o]').forEach(cb=>{cb.checked=!!O[cb.dataset.o];cb.onchange=()=>{O[cb.dataset.o]=cb.checked;saveO();paintChord();paintStage()}});
     /* accord sur l'onglet Jouer : au milieu de la bande au-dessus du clavier */
-    const fbd=document.querySelector('#mod-jouer .fallboard');if(fbd){fb=document.createElement('div');fb.className='grl-fb grl-off';fb.setAttribute('aria-live','polite');fb.innerHTML='<span class="grl-fbc"></span><span class="grl-fbd"></span>';
-      fbd.insertBefore(fb,fbd.lastElementChild);fbC=fb.querySelector('.grl-fbc');fbD=fb.querySelector('.grl-fbd')}
+    /* (depuis 2026-12 : dans le grand rectangle « Accord joué » de l'écran du haut, s'il existe) */
+    const ecb=document.getElementById('ecChordBox'),fbd=ecb||document.querySelector('#mod-jouer .fallboard');if(fbd){fb=document.createElement('div');fb.className='grl-fb grl-off';fb.setAttribute('aria-live','polite');fb.innerHTML='<span class="grl-fbc"></span><span class="grl-fbd"></span>';
+      if(ecb)ecb.appendChild(fb);else fbd.insertBefore(fb,fbd.lastElementChild);fbC=fb.querySelector('.grl-fbc');fbD=fb.querySelector('.grl-fbd')}
     B.onNote(onNote);B.stepHook=step;
     document.addEventListener('pds:mem',onMem);
     const S=document.getElementById('stage');if(S)new MutationObserver(()=>{if(!S.hidden){const g=gridForMem();if(g&&g.id!==cur){cur=g.id;page=0}}paintStage()}).observe(S,{attributes:true,attributeFilter:['hidden']});
