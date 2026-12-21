@@ -241,52 +241,52 @@ const CSS=`
 .oreille-root{display:grid;gap:16px}
 .oreille-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 .oreille-head h2{margin:0;font-size:24px}
-.oreille-head p{margin:4px 0 0;color:var(--dim,#a39b8e)}
+.oreille-head p{margin:4px 0 0;color:var(--dim,#9ba9c2)}
 .oreille-stats{display:flex;gap:8px;flex-wrap:wrap}
-.oreille-pill{background:var(--panel,#171513);border:1px solid var(--edge,#2c2824);border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
-.oreille-pill b{color:var(--gold,#d9b25f)}
+.oreille-pill{background:var(--panel,#121826);border:1px solid var(--edge,#26314a);border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.oreille-pill b{color:var(--gold,#8fbfff)}
 .oreille-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.oreille-mod{background:var(--panel,#171513);border:1px solid var(--edge,#2c2824);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.oreille-mod{background:var(--panel,#121826);border:1px solid var(--edge,#26314a);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .oreille-mod h3{margin:0;font-size:19px}
-.oreille-mod p{margin:0;color:var(--dim,#a39b8e);font-size:15px;flex:1}
-.oreille-lv{font-size:14px;color:var(--gold,#d9b25f)}
-.oreille-bar{height:8px;background:#2b2724;border-radius:4px;overflow:hidden}.oreille-bar i{display:block;height:100%;background:var(--felt,#2f6fdc)}
+.oreille-mod p{margin:0;color:var(--dim,#9ba9c2);font-size:15px;flex:1}
+.oreille-lv{font-size:14px;color:var(--gold,#8fbfff)}
+.oreille-bar{height:8px;background:#222b3e;border-radius:4px;overflow:hidden}.oreille-bar i{display:block;height:100%;background:var(--felt,#2f6fdc)}
 .oreille-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .oreille-levels{display:grid;gap:8px}
-.oreille-level{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-size:16px;color:var(--ink,#f2ede3);background:#0f0e0d;border:1px solid var(--edge,#2c2824);border-radius:10px;min-height:54px;padding:8px 14px;cursor:pointer}
-.oreille-level:hover:not(:disabled){border-color:var(--gold,#d9b25f)}
+.oreille-level{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-size:16px;color:var(--ink,#eef3fb);background:#0c111c;border:1px solid var(--edge,#26314a);border-radius:10px;min-height:54px;padding:8px 14px;cursor:pointer}
+.oreille-level:hover:not(:disabled){border-color:var(--gold,#8fbfff)}
 .oreille-level:disabled{opacity:.45;cursor:not-allowed}
-.oreille-level .n{font-weight:700;color:var(--gold,#d9b25f);min-width:70px}
-.oreille-level .s{margin-left:auto;font-size:14px;color:var(--dim,#a39b8e)}
-.oreille-q{background:var(--panel,#171513);border:1px solid var(--edge,#2c2824);border-radius:12px;padding:18px;display:grid;gap:14px}
-.oreille-qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--dim,#a39b8e);font-size:15px}
-.oreille-dots{display:flex;gap:5px}.oreille-dots i{width:12px;height:12px;border-radius:50%;background:#3a352f}.oreille-dots i.ok{background:var(--ok,#5fbf7a)}.oreille-dots i.ko{background:var(--bad,#e8505a)}.oreille-dots i.cur{outline:2px solid var(--gold,#d9b25f)}
+.oreille-level .n{font-weight:700;color:var(--gold,#8fbfff);min-width:70px}
+.oreille-level .s{margin-left:auto;font-size:14px;color:var(--dim,#9ba9c2)}
+.oreille-q{background:var(--panel,#121826);border:1px solid var(--edge,#26314a);border-radius:12px;padding:18px;display:grid;gap:14px}
+.oreille-qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--dim,#9ba9c2);font-size:15px}
+.oreille-dots{display:flex;gap:5px}.oreille-dots i{width:12px;height:12px;border-radius:50%;background:#2f3a52}.oreille-dots i.ok{background:var(--ok,#5fbf7a)}.oreille-dots i.ko{background:var(--bad,#e8505a)}.oreille-dots i.cur{outline:2px solid var(--gold,#8fbfff)}
 .oreille-ask{font-size:20px;font-weight:600;margin:0}
 .oreille-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .oreille-opts.wide{grid-template-columns:1fr}
 .oreille-opts.keys{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
-.oreille-opt{font:inherit;text-align:left;color:var(--ink,#f2ede3);background:#0f0e0d;border:1px solid var(--edge,#2c2824);border-radius:10px;min-height:58px;padding:8px 12px;cursor:pointer;line-height:1.25}
-.oreille-opt b{display:block;font-size:18px}.oreille-opt small{display:block;font-size:13px;color:var(--dim,#a39b8e);margin-top:2px}
-.oreille-opt:hover{border-color:var(--gold,#d9b25f)}
+.oreille-opt{font:inherit;text-align:left;color:var(--ink,#eef3fb);background:#0c111c;border:1px solid var(--edge,#26314a);border-radius:10px;min-height:58px;padding:8px 12px;cursor:pointer;line-height:1.25}
+.oreille-opt b{display:block;font-size:18px}.oreille-opt small{display:block;font-size:13px;color:var(--dim,#9ba9c2);margin-top:2px}
+.oreille-opt:hover{border-color:var(--gold,#8fbfff)}
 .oreille-opt.ok{background:#1d3a26;border-color:var(--ok,#5fbf7a)}.oreille-opt.ko{background:#3d1518;border-color:var(--bad,#e8505a)}
-.oreille-opt.heard{outline:2px dashed var(--gold,#d9b25f)}
+.oreille-opt.heard{outline:2px dashed var(--gold,#8fbfff)}
 .oreille-fb{min-height:28px;font-size:17px}.oreille-fb.ok{color:var(--ok,#5fbf7a)}.oreille-fb.ko{color:var(--bad,#e8505a)}
 .oreille-chart{display:flex;flex-wrap:wrap;gap:6px}
-.oreille-chip{font:inherit;color:var(--ink,#f2ede3);background:#26221f;border:1px solid var(--edge,#2c2824);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:15px}
-.oreille-chip small{color:var(--dim,#a39b8e);margin-left:4px}
+.oreille-chip{font:inherit;color:var(--ink,#eef3fb);background:#1c2436;border:1px solid var(--edge,#26314a);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:15px}
+.oreille-chip small{color:var(--dim,#9ba9c2);margin-left:4px}
 .oreille-kb{position:relative;height:84px;display:flex;user-select:none;touch-action:none;border-top:3px solid var(--felt,#2f6fdc);border-radius:0 0 6px 6px;overflow:hidden}
-.oreille-kb .w{flex:1;background:linear-gradient(#f6f1e7,#e2dccf);border-right:1px solid #9b958a;position:relative;cursor:pointer}
-.oreille-kb .b{position:absolute;top:0;height:58%;background:linear-gradient(#2a2725,#090807);border-radius:0 0 3px 3px;z-index:2;cursor:pointer}
+.oreille-kb .w{flex:1;background:linear-gradient(#f3f6fb,#dbe2ee);border-right:1px solid #8e9ab0;position:relative;cursor:pointer}
+.oreille-kb .b{position:absolute;top:0;height:58%;background:linear-gradient(#212a3c,#090807);border-radius:0 0 3px 3px;z-index:2;cursor:pointer}
 .oreille-kb .on{background:linear-gradient(#cfe0ff,var(--felt2,#5ea0ff))!important}.oreille-kb .b.on{background:linear-gradient(#123a7a,var(--felt,#2f6fdc))!important}
 .oreille-kb .ans{background:linear-gradient(#cdebd5,#5fbf7a)!important}.oreille-kb .b.ans{background:linear-gradient(#1e5d31,#5fbf7a)!important}
-.oreille-kb .w span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;color:#6b655c}
-.oreille-hint{font-size:14px;color:var(--dim,#a39b8e);margin:0}
+.oreille-kb .w span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;color:#5e6a80}
+.oreille-hint{font-size:14px;color:var(--dim,#9ba9c2);margin:0}
 .oreille-sum{display:grid;gap:10px}
 .oreille-big{font-size:40px;font-weight:700;margin:0}
 .oreille-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.oreille-set label{display:block;font-size:15px;color:var(--dim,#a39b8e);margin-bottom:6px}
-.oreille-seg{display:flex;border:1px solid var(--edge,#2c2824);border-radius:10px;overflow:hidden}
-.oreille-seg button{flex:1;font:inherit;font-size:15px;color:var(--ink,#f2ede3);background:#0f0e0d;border:0;border-right:1px solid var(--edge,#2c2824);min-height:44px;cursor:pointer;padding:0 6px}
+.oreille-set label{display:block;font-size:15px;color:var(--dim,#9ba9c2);margin-bottom:6px}
+.oreille-seg{display:flex;border:1px solid var(--edge,#26314a);border-radius:10px;overflow:hidden}
+.oreille-seg button{flex:1;font:inherit;font-size:15px;color:var(--ink,#eef3fb);background:#0c111c;border:0;border-right:1px solid var(--edge,#26314a);min-height:44px;cursor:pointer;padding:0 6px}
 .oreille-seg button:last-child{border-right:0}.oreille-seg button[aria-pressed=true]{background:var(--felt,#2f6fdc);font-weight:600}
 .oreille-weak{margin:0;padding-left:20px}.oreille-weak li{margin:4px 0}
 .oreille-tabs{display:flex;gap:8px;flex-wrap:wrap}
@@ -390,7 +390,7 @@ function renderProgress(){const tot=ST._tot||0,ok=ST._ok||0;
   const days=ST._days||{};const last14=[];const d=new Date();for(let i=13;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);const k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');last14.push([x,days[k]||0])}
   const mx=Math.max(10,...last14.map(x=>x[1]));
   root.innerHTML=`<div class="oreille-root"><div class="oreille-head"><div><h2>Mes progrès</h2><p>${tot} réponses, ${tot?Math.round(ok/tot*100):0} % de réussite, ${streak()} jour(s) d’affilée.</p></div><button class="btn" data-back>Retour</button></div>
-  <div class="oreille-q"><p class="oreille-ask">Les 14 derniers jours</p><div style="display:flex;align-items:flex-end;gap:4px;height:90px">${last14.map(([x,n])=>`<div title="${x.toLocaleDateString('fr-FR')} : ${n} réponses" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%"><div style="width:100%;height:${Math.round(n/mx*70)}px;min-height:2px;background:${n?'var(--felt,#2f6fdc)':'#3a352f'};border-radius:3px"></div><span style="font-size:11px;color:var(--dim,#a39b8e)">${x.getDate()}</span></div>`).join('')}</div></div>
+  <div class="oreille-q"><p class="oreille-ask">Les 14 derniers jours</p><div style="display:flex;align-items:flex-end;gap:4px;height:90px">${last14.map(([x,n])=>`<div title="${x.toLocaleDateString('fr-FR')} : ${n} réponses" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%"><div style="width:100%;height:${Math.round(n/mx*70)}px;min-height:2px;background:${n?'var(--felt,#2f6fdc)':'#2f3a52'};border-radius:3px"></div><span style="font-size:11px;color:var(--dim,#9ba9c2)">${x.getDate()}</span></div>`).join('')}</div></div>
   <div class="oreille-grid">${MODS.map(m=>{const s=ms(m.id);let a=0,n=0;for(const k in s.it){a+=s.it[k][0];n+=s.it[k][1]}const u=unlocked(m.id);
     return`<div class="oreille-mod"><h3>${h(m.titre)}</h3><div class="oreille-lv">Niveau ${u+1} sur ${m.levels.length}</div><p>${n?Math.round(a/n*100)+' % de réussite sur '+n+' réponses':'Pas encore commencé'}</p><div class="oreille-bar"><i style="width:${n?Math.round(a/n*100):0}%"></i></div></div>`}).join('')}</div>
   <div class="oreille-q"><p class="oreille-ask">À travailler en priorité</p>${weak.length?'<ul class="oreille-weak">'+weak.slice(0,8).map(w=>`<li><b>${h(itemLabel(w.m.id,w.k))}</b> · ${h(w.m.titre)} : ${Math.round(w.p*100)} % (${w.n} fois)</li>`).join('')+'</ul>':'<p class="oreille-hint">Fais quelques séries : je te montrerai ici ce qui te pose le plus de difficultés.</p>'}</div>

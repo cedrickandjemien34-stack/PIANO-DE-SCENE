@@ -82,10 +82,10 @@ const css=`
 .met-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .met-hero{grid-column:1/-1;text-align:center;padding:22px 18px}
 .met-beats{display:flex;justify-content:center;gap:clamp(10px,2.4vw,22px);margin:6px 0 18px;flex-wrap:wrap}
-.met-beats i{width:clamp(34px,6vw,58px);height:clamp(34px,6vw,58px);border-radius:50%;background:#2a2622;border:2px solid var(--edge);transition:background .05s,transform .05s}
+.met-beats i{width:clamp(34px,6vw,58px);height:clamp(34px,6vw,58px);border-radius:50%;background:#212a40;border:2px solid var(--edge);transition:background .05s,transform .05s}
 .met-beats i.acc{border-color:var(--felt)}
 .met-beats i.on{background:var(--gold);transform:scale(1.08)}.met-beats i.acc.on{background:var(--felt2)}
-.met-beats i.sub{background:#4a3f2c}
+.met-beats i.sub{background:#2c3f5e}
 .met-bpm{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .met-num{font-size:clamp(64px,11vw,120px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:3ch}
 .met-num small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--dim);margin-top:4px}

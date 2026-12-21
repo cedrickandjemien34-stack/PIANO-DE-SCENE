@@ -64,7 +64,7 @@ function messageText(list,withLink){const out=['*'+(D.team||'Équipe de louange'
 
 /* ---------- styles ---------- */
 const CSS=`
-.planning-root{--pl-line:var(--edge,#2c2824);--pl-soft:#0f0e0d}
+.planning-root{--pl-line:var(--edge,#26314a);--pl-soft:#0c111c}
 .planning-root h2{font-size:18px;margin:0;font-weight:600}
 .planning-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .planning-top h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1}
@@ -73,13 +73,13 @@ const CSS=`
 .planning-tabs button{font:inherit;font-size:15px;color:var(--ink);background:var(--pl-soft);border:0;border-right:1px solid var(--pl-line);min-height:44px;padding:0 16px;cursor:pointer}
 .planning-tabs button:last-child{border-right:0}
 .planning-tabs button[aria-pressed=true]{background:var(--felt);font-weight:600}
-.planning-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#2a1d10;border:1px solid #6b4d1f;color:#f3dcae;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.planning-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#101d33;border:1px solid #2c4f8a;color:#d5e6ff;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px}
 .planning-grid{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:14px;align-items:start}
 .planning-list{display:flex;flex-direction:column;gap:8px}
 .planning-day{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--pl-line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .planning-day[aria-pressed=true]{border-color:var(--felt);box-shadow:inset 4px 0 0 var(--felt)}
 .planning-day.past{opacity:.6}
-.planning-cal{width:52px;text-align:center;border-radius:8px;overflow:hidden;background:#f2ede3;color:#16130f;line-height:1.1}
+.planning-cal{width:52px;text-align:center;border-radius:8px;overflow:hidden;background:#eef3fb;color:#0f1422;line-height:1.1}
 .planning-cal i{display:block;font-style:normal;font-size:11px;font-weight:600;background:var(--felt);color:#fff;padding:3px 0;text-transform:lowercase}
 .planning-cal b{display:block;font-size:22px;padding:3px 0 4px}
 .planning-day span{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -115,7 +115,7 @@ const CSS=`
 .planning-chips button{font:inherit;font-size:14px;color:var(--ink);background:var(--pl-soft);border:1px solid var(--pl-line);border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
 .planning-chips button[aria-pressed=true]{background:var(--felt);border-color:var(--felt);font-weight:600}
 .planning-off{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--dim)}
-.planning-off span{background:#2a1d10;color:#f3dcae;border-radius:999px;padding:4px 6px 4px 10px;display:inline-flex;gap:4px;align-items:center}
+.planning-off span{background:#101d33;color:#d5e6ff;border-radius:999px;padding:4px 6px 4px 10px;display:inline-flex;gap:4px;align-items:center}
 .planning-off span button{font:inherit;background:none;border:0;color:inherit;cursor:pointer;font-size:16px;padding:0 4px}
 .planning-count{font-size:13px;color:var(--dim)}
 .planning-table{width:100%;border-collapse:collapse}
@@ -130,7 +130,7 @@ const CSS=`
 .planning-read li b{color:var(--gold);font-weight:600}
 .planning-who{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;font-size:16px}
 .planning-who dt{color:var(--dim)}.planning-who dd{margin:0;font-weight:600}
-.planning-modal{position:fixed;inset:0;z-index:40;background:rgba(8,7,6,.94);overflow:auto;padding:max(4vh,16px) max(4vw,16px)}
+.planning-modal{position:fixed;inset:0;z-index:40;background:rgba(6,8,14,.94);overflow:auto;padding:max(4vh,16px) max(4vw,16px)}
 @media(max-width:760px){.planning-grid{grid-template-columns:minmax(0,1fr)}.planning-list{flex-direction:row;overflow-x:auto;padding-bottom:4px}.planning-day{min-width:220px}}
 @media(max-width:560px){.planning-row{grid-template-columns:minmax(0,1fr) auto}.planning-row>select:first-child,.planning-row>input:first-child{grid-column:1/-1}.planning-row .planning-warn{grid-column:1/-1}
  .planning-song{grid-template-columns:24px minmax(0,1fr) 112px}.planning-song .planning-mini{grid-column:2/-1;justify-content:flex-end}.planning-song input[type=number]{display:none}.planning-tabs{width:100%}.planning-tabs button{flex:1;padding:0 6px}}
