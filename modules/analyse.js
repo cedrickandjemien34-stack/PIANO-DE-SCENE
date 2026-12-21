@@ -276,16 +276,16 @@ function unpack(p){const s=atob(p.act),a=new Float32Array(s.length);for(let i=0;
 const CSS=`
 .ana-wrap{display:flex;flex-direction:column;gap:14px}
 .ana-drop{border:2px dashed var(--line,#3a3f4b);border-radius:14px;padding:22px;text-align:center;cursor:pointer;transition:background .2s}
-.ana-drop:hover,.ana-drop.ana-over{background:rgba(212,175,55,.08);border-color:var(--gold,#d4af37)}
+.ana-drop:hover,.ana-drop.ana-over{background:rgba(143,191,255,.08);border-color:var(--gold,#8fbfff)}
 .ana-drop b{font-size:18px}.ana-drop small{display:block;opacity:.7;margin-top:6px}
-.ana-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.ana-bar i{display:block;height:100%;background:var(--gold,#d4af37);width:0;transition:width .2s}
+.ana-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.ana-bar i{display:block;height:100%;background:var(--gold,#8fbfff);width:0;transition:width .2s}
 .ana-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline}
 .ana-head h2{margin:0;font-size:20px}.ana-pill{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);font-size:14px}
-.ana-pill b{color:var(--gold,#d4af37)}
+.ana-pill b{color:var(--gold,#8fbfff)}
 .ana-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ana-row label{display:flex;gap:6px;align-items:center;font-size:14px}
 .ana-row select{font:inherit}
-.ana-stick{position:sticky;top:var(--ana-top,0px);z-index:5;background:var(--panel,#171513);margin:0 -4px;padding:8px 4px 10px;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 10px 14px -10px #000c;display:flex;flex-direction:column;gap:8px}
+.ana-stick{position:sticky;top:var(--ana-top,0px);z-index:5;background:var(--panel,#121826);margin:0 -4px;padding:8px 4px 10px;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 10px 14px -10px #000c;display:flex;flex-direction:column;gap:8px}
 .ana-play{display:flex;gap:12px;align-items:center}
 .ana-play audio{flex:1;min-width:0}.ana-play video{width:min(46%,320px);max-height:180px;background:#000;border-radius:10px}
 .ana-now{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
@@ -293,9 +293,9 @@ const CSS=`
 .ana-big{font-size:clamp(30px,5vw,58px);font-weight:700;line-height:1;color:var(--ink,#fff);white-space:nowrap}
 .ana-next{font-size:clamp(15px,2vw,20px);opacity:.55;white-space:nowrap}
 .ana-kb{position:relative;flex:1 1 420px;min-width:260px;height:clamp(54px,9vw,78px);user-select:none}
-.ana-kb span{position:absolute;top:0;height:100%;border:1px solid #222;background:#f4f1ea;border-radius:0 0 3px 3px;box-sizing:border-box}
+.ana-kb span{position:absolute;top:0;height:100%;border:1px solid #222;background:#f2f5fa;border-radius:0 0 3px 3px;box-sizing:border-box}
 .ana-kb span.k{height:62%;background:#222;z-index:1;border-color:#000}
-.ana-kb span.on{background:var(--gold,#d4af37)!important}.ana-kb span.lh{background:#5ea0ff!important}
+.ana-kb span.on{background:var(--gold,#8fbfff)!important}.ana-kb span.lh{background:#5ea0ff!important}
 .ana-legend{font-size:12px;opacity:.65}.ana-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
 .ana-c{scroll-margin-top:calc(var(--ana-top,0px) + var(--ana-stick,200px) + 12px)}
 @media(max-width:700px){.ana-play{flex-direction:column;align-items:stretch}.ana-play video{width:100%;max-height:130px}.ana-kb{flex-basis:100%}}
@@ -307,12 +307,12 @@ const CSS=`
 .ana-bar4.ana-3 .ana-c{font-size:13px}
 .ana-c:hover{background:rgba(255,255,255,.08)}.ana-c.ana-ed{color:#7fd4a0}.ana-c.ana-rep{opacity:.35;font-weight:400}
 .ana-c sup{font-size:.72em;margin-left:1px}.ana-big sup{font-size:.55em}
-.ana-c.ana-cur{background:var(--gold,#d4af37);color:#111}
-.ana-mod{grid-column:1/-1;font-size:13px;color:var(--gold,#d4af37);padding:2px 4px}
+.ana-c.ana-cur{background:var(--gold,#8fbfff);color:#111}
+.ana-mod{grid-column:1/-1;font-size:13px;color:var(--gold,#8fbfff);padding:2px 4px}
 .ana-lib{display:flex;flex-direction:column;gap:4px}.ana-lib div{display:flex;gap:8px;align-items:center}
 .ana-lib button.ana-open{flex:1;text-align:left}
 .ana-note{font-size:13px;opacity:.75;line-height:1.4}
-.ana-edit{position:fixed;inset:auto 50% 50% auto;transform:translate(50%,50%);z-index:50;background:var(--card,#1b1e25);border:1px solid var(--gold,#d4af37);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:280px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.ana-edit{position:fixed;inset:auto 50% 50% auto;transform:translate(50%,50%);z-index:50;background:var(--card,#1b1e25);border:1px solid var(--gold,#8fbfff);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:280px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .ana-edit input{font-size:20px;padding:6px}
 .ana-sug{display:flex;flex-wrap:wrap;gap:4px}.ana-sug button{font-size:13px}
 `;
@@ -399,7 +399,7 @@ function paint(){if(!cur){el.res.hidden=true;return}el.res.hidden=false;const ke
    <div class="ana-stick" id="anaStick">
    ${audioURL?`<div class="ana-play"><${cur.video?'video':'audio'} id="anaPlayer" src="${audioURL}" controls preload="auto"></${cur.video?'video':'audio'}></div>`:`<div class="ana-note">Pour réécouter en suivant les accords, rechargez le fichier « ${esc(cur.file||'')} ».</div>`}
    <div class="ana-now"><div class="ana-names"><div class="ana-big" id="anaBig">—</div><div class="ana-next" id="anaNext"></div></div><div class="ana-kb" id="anaKb"></div></div>
-   <div class="ana-legend"><i style="background:#5ea0ff"></i>main gauche (basse)<i style="background:var(--gold,#d4af37)"></i>main droite</div></div>
+   <div class="ana-legend"><i style="background:#5ea0ff"></i>main gauche (basse)<i style="background:var(--gold,#8fbfff)"></i>main droite</div></div>
    <div class="ana-row">
      <label>Richesse <select id="anaRich"><option value="1">Simple</option><option value="2">Riche</option><option value="3">Gospel très riche</option></select></label>
      <label>Changements <select id="anaSw"><option value="0.9">Moins</option><option value="0.55">Normal</option><option value="0.3">Plus</option></select></label>

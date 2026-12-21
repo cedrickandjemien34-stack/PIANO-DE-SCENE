@@ -143,28 +143,28 @@ const CSS=`
 .grl-main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px}
 @media(max-width:820px){.grl-main{grid-template-columns:1fr}.grl-top{grid-template-columns:1fr}}
 .grl-list{display:flex;flex-direction:column;gap:6px}
-.grl-list button.it{font:inherit;text-align:left;color:var(--ink);background:#0f0e0d;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;cursor:pointer}
-.grl-list button.it[aria-pressed=true]{border-color:var(--felt);background:#2a1416}
+.grl-list button.it{font:inherit;text-align:left;color:var(--ink);background:#0c111c;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;cursor:pointer}
+.grl-list button.it[aria-pressed=true]{border-color:var(--felt);background:#142440}
 .grl-list button.it small{display:block;color:var(--dim);font-size:13px}
 .grl-list .btn{width:100%}
 .grl-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .grl-head h2{margin:0;font-size:clamp(22px,2.6vw,30px)}
 .grl-head .meta{color:var(--dim);font-size:15px}
 .grl-tools{display:flex;flex-wrap:wrap;gap:8px}
-.grl-part{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#0f0e0d;cursor:pointer}
-.grl-part.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#17140f}
+.grl-part{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#0c111c;cursor:pointer}
+.grl-part.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#0f1828}
 .grl-ptitle{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .grl-row{display:grid;gap:6px;margin-bottom:6px}
-.grl-bar{border-left:2px solid #4a443d;padding:6px 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:clamp(20px,2.4vw,30px);font-weight:700;min-height:1.6em}
+.grl-bar{border-left:2px solid #3b4763;padding:6px 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:clamp(20px,2.4vw,30px);font-weight:700;min-height:1.6em}
 .grl-bar span.hit{color:#fff;background:var(--felt);border-radius:6px;padding:0 6px;margin:0 -6px}
 .grl-bar span.x{color:var(--dim);font-weight:400}
 .grl-note{color:var(--dim);font-style:italic;font-size:16px;margin:2px 0 6px}
 .grl-ed textarea{width:100%;min-height:340px;font:16px/1.5 ui-monospace,Consolas,monospace;color:var(--ink);background:#0b0a09;border:1px solid var(--edge);border-radius:10px;padding:10px}
 .grl-ed .f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
-.grl-ed input[type=text],.grl-ed select{font:inherit;color:var(--ink);background:#0f0e0d;border:1px solid var(--edge);border-radius:10px;min-height:46px;padding:0 10px}
+.grl-ed input[type=text],.grl-ed select{font:inherit;color:var(--ink);background:#0c111c;border:1px solid var(--edge);border-radius:10px;min-height:46px;padding:0 10px}
 .grl-ed input[type=text]{flex:1;min-width:200px}
 .grl-help{color:var(--dim);font-size:14px;margin:8px 0 0}
-.grl-help code{color:var(--ink);background:#0f0e0d;padding:1px 5px;border-radius:5px}
+.grl-help code{color:var(--ink);background:#0c111c;padding:1px 5px;border-radius:5px}
 .grl-pos{color:var(--dim);font-size:15px}
 #stage .grl-st{display:flex;flex-direction:column;align-items:center;gap:1.2vh;width:100%;min-height:0}
 #stage .grl-stc{font-size:clamp(56px,13vw,170px);line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--ink);transition:opacity .4s}
