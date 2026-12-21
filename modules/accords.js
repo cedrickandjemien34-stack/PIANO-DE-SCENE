@@ -92,7 +92,32 @@ const LEVELS=[
   {id:'l20',t:'Gospel complet : tout ensemble',
    x:"Une grande phrase qui réunit tout : dominante secondaire, diminué de passage, renversement, dominante altérée, 2-5-1 gospel et 6/9 final. Quand vous la jouez dans les 12 tonalités, vous avez le vocabulaire d'un pianiste gospel.",
    tip:"Prenez-la lentement, accord par accord, puis augmentez le tempo.",
-   ch:[['Cmaj9','C3|E4 G4 B4 D5','I'],['C7(b9)','C3|Bb3 Db4 E4 G4','I7'],['Fmaj9','F2|A3 C4 E4 G4','IV'],['F#°7','F#2|A3 C4 Eb4','#IV°'],['C/G','G2|G3 C4 E4','I'],['A7(#5#9)','A2|C#4 F4 G4 C5','VI'],['Dm9','D2 A2|C4 E4 F4 A4','II'],['G13sus','G2 F3|C4 E4 A4','V'],['G13(b9)','G2 F3|B3 E4 Ab4','V'],['C6/9','C2 G2|A3 D4 E4 G4','I']]}]}
+   ch:[['Cmaj9','C3|E4 G4 B4 D5','I'],['C7(b9)','C3|Bb3 Db4 E4 G4','I7'],['Fmaj9','F2|A3 C4 E4 G4','IV'],['F#°7','F#2|A3 C4 Eb4','#IV°'],['C/G','G2|G3 C4 E4','I'],['A7(#5#9)','A2|C#4 F4 G4 C5','VI'],['Dm9','D2 A2|C4 E4 F4 A4','II'],['G13sus','G2 F3|C4 E4 A4','V'],['G13(b9)','G2 F3|B3 E4 Ab4','V'],['C6/9','C2 G2|A3 D4 E4 G4','I']]}]},
+ {t:'Niveau 6 · Gospel : passages, modulations et runs de fin',lessons:[
+  {id:'l21',t:'Le passage par Mi7 (dominante du 6)',
+   x:"Pour faire vivre un couplet, on passe par des « dominantes secondaires » : Mi7 pousse vers Lam comme Sol7 pousse vers Do, puis Ré9 pousse vers Sol. Avec Sol# à la basse, la basse monte vers La : c'est le son des cantiques gospel.",
+   tip:"Mi7(#9)/Sol# : basse Sol#, main droite Ré Sol Si. Ensuite tout descend doucement jusqu'au Do.",
+   ch:[['Cmaj9','C3|E4 G4 B4 D5','I'],['E7(#9)/G#','G#2|D4 G4 B4','III7'],['Am9','A2|C4 E4 G4 B4','VI'],['D9','D3|C4 E4 F#4 A4','II7'],['Dm9','D3|C4 E4 F4 A4','II'],['G13','G2|B3 E4 F4 A4','V'],['C6/9','C3 G3|A3 D4 E4','I']]},
+  {id:'l22',t:'Glisser d\'un demi-ton (approche chromatique)',
+   x:"Les pianistes gospel « tombent » sur un accord depuis le même accord un demi-ton plus haut : même forme de main, on glisse d'une touche. Effet garanti avant un 2, un 5 ou un 1.",
+   tip:"Gardez la main bien en forme : seule la position bouge, d'un demi-ton vers le bas.",
+   ch:[['Ebm9','Eb3|Gb4 Bb4 Db5 F5','approche'],['Dm9','D3|F4 A4 C5 E5','II'],['Ab13','Ab2|C4 F4 Gb4 Bb4','approche'],['G13','G2|B3 E4 F4 A4','V'],['Dbmaj9','Db3|F4 Ab4 C5 Eb5','approche'],['Cmaj9','C3|E4 G4 B4 D5','I']]},
+  {id:'l23',t:'La fin ♭6 – ♭7 – 1',
+   x:"La fin préférée du gospel : après le 4 puis le 4 mineur, on monte par Lab (le ♭6) et Sib sur basse Do (le ♭7) avant d'arriver sur Do. Ça sonne comme un grand « Amen » final.",
+   tip:"Main gauche : quinte ouverte. Main droite : la note du haut monte La, Lab, Do, Sib, puis se pose.",
+   ch:[['Fmaj9','F2 C3|E4 G4 A4','IV'],['Fm9','F2 C3|Eb4 G4 Ab4','IVm'],['Abmaj9','Ab2 Eb3|G4 Bb4 C5','♭VI'],['Bb/C','C3|D4 F4 Bb4','♭VII/I'],['C6/9','C2 G2|A3 D4 E4 G4','I']]},
+  {id:'l24',t:'Le run de fin pentatonique',
+   x:"Le « run » : une cascade de notes de la gamme pentatonique (Do Ré Mi Sol La) qui descend vers l'accord final, pendant que la main gauche tient l'accord. Jouez-la d'abord lentement, note par note, puis de plus en plus vite.",
+   tip:"Par groupes de 3 : La Sol Mi · Ré Do La · Sol Mi. Les numéros sur le clavier donnent l'ordre des notes.",
+   ch:[['Fmaj9','F2 C3|E4 G4 A4','IV'],['G13sus','G2 F3|C4 E4 A4','V'],['C6/9','C3 G3|A5 G5 E5 D5 C5 A4 G4 E4','run','run'],['C6/9','C2 G2|A3 D4 E4 G4','I']]},
+  {id:'l25',t:'Le run qui monte, avec la note bleue',
+   x:"Le run qui monte, avec la « note bleue » : Mib glisse vers Mi. C'est ce petit frottement qui donne le goût gospel et blues. On l'entend à la fin des chants et entre deux phrases.",
+   tip:"Le Mib et le Mi se jouent avec deux doigts voisins (2 puis 3), comme une glissade. On finit l'accord en haut du clavier.",
+   ch:[['G13sus','G2 F3|C4 E4 A4','V'],['C6/9','C3 G3|G4 A4 C5 D5 Eb5 E5 G5 A5','run','run'],['C6/9','C3 G3|E5 G5 A5 D6','I']]},
+  {id:'l26',t:'Monter d\'un ton pour le dernier refrain',
+   x:"Pour relancer le dernier refrain, on monte d'un ton : juste après la fin en Do, on joue le 2 et le 5 de la NOUVELLE tonalité (ici Ré). L'onglet « Transitions » propose d'autres façons de changer de tonalité entre deux chants.",
+   tip:"La13sus puis La13 : seul le Ré descend à Do#. Puis on se pose en Ré 6/9.",
+   ch:[['C6/9','C3 G3|A3 D4 E4','I'],['Em9','E3|G4 B4 D5 F#5','II (nouv.)'],['A13sus','A2 G3|D4 F#4 B4','V (nouv.)'],['A13','A2 G3|C#4 F#4 B4','V (nouv.)'],['D6/9','D3 A3|B3 E4 F#4','I (nouv.)']]}]}
 ];
 const LESSONS=[];LEVELS.forEach((L,li)=>L.lessons.forEach(l=>{l.level=li;LESSONS.push(l)}));
 
@@ -126,13 +151,26 @@ function build(lesson,ki){const K=KEYS[ki];
     const mk=(n,h)=>{const s=spellT(n.L,n.a,K[1],K[2]);const midi=n.midi+sh;return{midi,h,name:nm(s.L,s.a),deg:degLabel(midi-rootPc,q,p.suf)}};
     const notes=raw[i].l.map(n=>mk(n,'g')).concat(raw[i].r.map(n=>mk(n,'d')));
     let name=nm(root.L,root.a)+frSuf(p.suf);if(p.bass){const b=spellT(p.bass.L,p.bass.a,K[1],K[2]);name+='/'+nm(b.L,b.a)}
-    return{name,deg:c[2],notes,midis:notes.map(n=>n.midi)}})}
+    const run=c[3]==='run';if(run){let j=0;notes.forEach(n=>{if(n.h==='d')n.deg=String(++j)})}
+    return{name,deg:run?'run':c[2],notes,midis:notes.map(n=>n.midi),run}})}
 function keyName(ki){const k=KEYS[ki][0];const p=parseName(k);return nm(p.L,p.a)}
 
 /* ---------- progrès ---------- */
 let prog=st.get('prog',{});// {lessonId:{k:{ki:true}, best:{ki:secondes}}}
 function mastered(id){const p=prog[id];return p&&p.k?Object.keys(p.k).length:0}
 function markKey(id,ki,secs){const p=prog[id]||(prog[id]={k:{},best:{}});p.k[ki]=true;if(!p.best[ki]||secs<p.best[ki])p.best[ki]=Math.round(secs);st.set('prog',prog)}
+
+/* ---------- défi du jour : une leçon déjà atteinte, dans une tonalité, choisies d'après la date ---------- */
+function dayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function seeded(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
+function dailyPick(){const t=dayStr();if(daily.pd===t){const l=LESSONS.find(x=>x.id===daily.pl);if(l)return{l,ki:daily.pk}}
+  const p=freshPick();daily.pd=t;daily.pl=p.l.id;daily.pk=p.ki;st.set('daily',daily);return p}
+function freshPick(){const r=seeded('acc'+dayStr());const reach=Math.max(0,LESSONS.findIndex(l=>mastered(l.id)<12));const upto=reach<0?LESSONS.length-1:reach;
+  const pool=LESSONS.slice(0,upto+1);const l=pool[Math.floor(r()*pool.length)];return{l,ki:Math.floor(r()*12)}}
+let daily=st.get('daily',{date:'',done:false,streak:0,last:''});
+function dailyStreak(){const y=new Date();y.setDate(y.getDate()-1);return daily.last===dayStr()||daily.last===dayStr(y)?daily.streak:0}
+function markDaily(){const t=dayStr();if(daily.last===t)return;const y=new Date();y.setDate(y.getDate()-1);daily.streak=daily.last===dayStr(y)?daily.streak+1:1;daily.last=t;st.set('daily',daily)}
+let dailyOn=false;
 
 /* ---------- style ---------- */
 const css=`
@@ -182,6 +220,9 @@ const css=`
 .acc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .acc-res{font-size:18px}
 .acc-note{color:var(--dim);font-size:14px;margin:0}
+.acc-daily{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-color:var(--gold)}
+.acc-daily h3{margin:0;font-size:18px}.acc-daily p{margin:2px 0 0;color:var(--dim)}
+.acc-daily .ok{color:var(--ok);font-weight:600}
 `;
 
 /* ---------- interface ---------- */
@@ -194,7 +235,10 @@ const pcName=pc=>{const s=spellT(0,0,0,pc);return nm(s.L,s.a)};
 
 function stopPlay(){if(playing){playing.forEach(x=>x.stop&&x.stop());clearTimeout(playing.t);playing=null}const b=root.querySelector('#accListen');if(b)b.textContent='▶ Écouter la progression'}
 async function audio(){await P.ensureAudio(son==='rhodes'?'rhodes':undefined)}
-async function playChord(c,o={}){await audio();const roll=o.roll==null?0.03:o.roll;
+const RUNGAP=0.14;// secondes entre deux notes d'un run (au tempo 72)
+const runGap=()=>RUNGAP*72/bpm;
+const stepLen=(c,len)=>c.run?Math.max(len,c.notes.filter(n=>n.h==='d').length*runGap()+60/bpm):len;
+async function playChord(c,o={}){await audio();const roll=o.roll==null?(c.run?runGap():0.03):o.roll;
   const g=c.notes.filter(n=>n.h==='g').map(n=>n.midi),d=c.notes.filter(n=>n.h==='d').map(n=>n.midi);
   const a=P.play(g,{vel:o.vel||82,dur:o.dur||1.8,son,when:o.when||0});const b=d.map((m,i)=>P.play([m],{vel:(o.vel||82)-6,dur:o.dur||1.8,son,when:(o.when||0)+roll*(i+1)}));return[a].concat(b)}
 
@@ -206,6 +250,11 @@ function renderHome(){view='home';stopPlay();training=false;challenge=null;
   hero.innerHTML='<div><h2>Coach d\'accords</h2><p>Du 2-5-1 de base au vrai son gospel : 7e, 9e, 11e, 13e, renversements et accords de passage, dans les 12 tonalités.</p></div>'+
    '<div class="acc-total"><b>'+got+'</b> tonalités réussies sur '+total+'<div class="acc-bar"><i style="width:'+(100*got/total).toFixed(1)+'%"></i></div></div>';
   w.appendChild(hero);
+  {const d=dailyPick();const doneToday=daily.last===dayStr();const sk=dailyStreak();
+   const c=h('section',{class:'card acc-daily'});
+   c.innerHTML='<div><h3>🔥 Défi du jour</h3><p>« '+esc(d.l.t)+' » en '+esc(keyName(d.ki))+', de mémoire et sans faute.'+(sk?' Série : <b>'+sk+' jour'+(sk>1?'s':'')+'</b> d\'affilée.':'')+'</p>'+(doneToday?'<p class="ok">✓ Réussi aujourd\'hui. Revenez demain pour un nouveau défi !</p>':'')+'</div>';
+   c.appendChild(h('button',{class:'btn'+(doneToday?'':' big'),style:'width:auto;padding:0 22px',on:{click:()=>openLesson(d.l,d.ki)}},doneToday?'Le refaire':'Relever le défi'));
+   w.appendChild(c)}
   const act=h('div',{class:'acc-row'});
   act.appendChild(h('button',{class:'btn big',style:'width:auto;padding:0 22px',on:{click:()=>openLesson(next)}},(got?'Continuer : ':'Commencer : ')+esc(next.t)));
   act.appendChild(h('button',{class:'btn',on:{click:startChallenge}},'⚡ Défi éclair'));
@@ -220,7 +269,9 @@ function renderHome(){view='home';stopPlay();training=false;challenge=null;
   w.appendChild(h('p',{class:'acc-note'},'Jouez sur le PSR branché en USB (ou cliquez les touches à l\'écran). Une tonalité est « réussie » quand vous enchaînez toute la progression de mémoire, sans faute. Votre progression reste sur cet appareil.'));
 }
 
-function openLesson(l){L=l;lastLesson=l.id;st.set('last',l.id);challenge=null;view='lesson';training=false;cur=0;render()}
+function openLesson(l,dailyKey){L=l;lastLesson=l.id;st.set('last',l.id);challenge=null;view='lesson';training=false;cur=0;dailyOn=dailyKey!=null;
+  if(dailyOn){ki=dailyKey;mode='memoire'}else mode=st.get('mode','guide');render();
+  if(dailyOn)P.toast('Défi du jour : écoutez et regardez la progression, puis « Commencer l\'exercice » en mode « De mémoire ».')}
 
 function render(){stopPlay();chords=build(L,ki);root.innerHTML='';const w=h('div',{class:'acc-wrap'});root.appendChild(w);
   const top=h('div',{class:'acc-top'});
@@ -283,6 +334,7 @@ function buildKb(){const kb=root.querySelector('#accKb');if(!kb)return;
   for(let m=kbLo;m<=kbHi;m++)if(BL.includes(m%12)){const i=whites.indexOf(m-1);html+='<div class="acc-b" data-m="'+m+'" style="left:'+((i+1)*ww-ww*0.32)+'%;width:'+(ww*0.64)+'%"></div>'}
   kb.innerHTML=html;kb.style.minWidth=Math.max(560,whites.length*22)+'px';
   kb.onpointerdown=async e=>{const k=e.target.closest('[data-m]');if(!k)return;const m=+k.dataset.m;await audio();
+    const c=chords[cur];if(training&&c&&c.run){P.play([m],{vel:80,dur:0.6,son});runNote(m);return}
     if(picked.has(m)){picked.delete(m)}else{picked.add(m);P.play([m],{vel:80,dur:0.9,son})}evaluate();paint()}}
 function paint(){const kb=root.querySelector('#accKb');if(!kb)return;const c=chords[cur];
   const show=c&&!blind&&(!training||mode==='guide');const played=new Set([...down,...picked]);
@@ -298,7 +350,16 @@ function paint(){const kb=root.querySelector('#accKb');if(!kb)return;const c=cho
 /* vérification */
 function evalSets(c){const T=new Set(c.midis),TP=new Set(c.midis.map(m=>m%12));
   return{okNote:m=>strict?T.has(m):TP.has(m%12)}}
-function evaluate(){if(!training)return paint();const c=chords[cur];if(!c)return;const pl=[...new Set([...down,...picked])].sort((a,b)=>a-b);
+/* un run : les notes de la main droite, dans l'ordre (la main gauche peut tenir l'accord) */
+let runIdx=0;
+function runNote(n){const c=chords[cur];const rh=c.notes.filter(x=>x.h==='d');const exp=rh[runIdx];const fb=root.querySelector('#accFb');
+  const same=(a,b)=>strict?a===b:a%12===b%12;
+  if(exp&&same(n,exp.midi)){runIdx++;picked.clear();if(runIdx>=rh.length){runIdx=0;success();return}fb.className='acc-fb';fb.textContent='Note '+runIdx+' sur '+rh.length+'… continuez !';paint();return}
+  if(c.notes.some(x=>x.h==='g'&&x.midi%12===n%12))return;// la main gauche tient l'accord : pas une faute
+  if(!attemptBad){errs++;attemptBad=true}
+  const restart=same(n,rh[0].midi);runIdx=restart?1:0;
+  fb.className='acc-fb bad';fb.textContent=restart?'On reprend le run depuis le début : note 1 sur '+rh.length+'.':'Pas cette note (attendu : '+exp.name+'). Reprenez le run depuis le début ('+rh[0].name+').';paint()}
+function evaluate(){if(!training)return paint();const c=chords[cur];if(!c)return;if(c.run){paint();return}const pl=[...new Set([...down,...picked])].sort((a,b)=>a-b);
   const fb=root.querySelector('#accFb');if(!pl.length){fb.textContent='';fb.className='acc-fb';attemptBad=false;paint();return}
   let wrong,missing,bassOk;
   if(strict){const T=new Set(c.midis);wrong=pl.filter(m=>!T.has(m));missing=c.midis.filter(m=>!pl.includes(m));bassOk=true}
@@ -312,17 +373,19 @@ function success(){const fb=root.querySelector('#accFb');fb.className='acc-fb ok
   if(!done.includes(cur))done.push(cur);blind=false;paint();clearTimeout(advT);
   if(challenge){challenge.score++;advT=setTimeout(nextChallenge,900);return}
   advT=setTimeout(()=>{picked.clear();attemptBad=false;if(cur<chords.length-1){cur++;ask()}else finish()},800)}
-function ask(){const c=chords[cur];const a=root.querySelector('#accAsk');
-  a.innerHTML='Jouez : '+esc(c.name)+'<small>Accord '+(cur+1)+' sur '+chords.length+' · degré '+esc(c.deg)+' · tonalité de '+esc(keyName(ki))+'</small>';
+function ask(){const c=chords[cur];const a=root.querySelector('#accAsk');runIdx=0;
+  a.innerHTML=c.run?'Jouez le run sur '+esc(c.name)+'<small>Étape '+(cur+1)+' sur '+chords.length+' · les notes de la main droite une par une, dans l\'ordre · tonalité de '+esc(keyName(ki))+'</small>'
+   :'Jouez : '+esc(c.name)+'<small>Accord '+(cur+1)+' sur '+chords.length+' · degré '+esc(c.deg)+' · tonalité de '+esc(keyName(ki))+'</small>';
   const fb=root.querySelector('#accFb');fb.textContent='';fb.className='acc-fb';paint()}
 function startTrain(){training=true;cur=0;errs=0;done=[];picked.clear();attemptBad=false;blind=false;t0=performance.now();stopPlay();
   root.querySelector('#accStart').textContent='Recommencer';audio();ask()}
 function finish(){training=false;const secs=(performance.now()-t0)/1000;const a=root.querySelector('#accAsk');const fb=root.querySelector('#accFb');
   const perfect=errs===0&&mode==='memoire';if(perfect)markKey(L.id,ki,secs);
+  let dailyWon=false;if(perfect&&dailyOn){const d=dailyPick();if(d.l===L&&d.ki===ki&&daily.last!==dayStr()){markDaily();dailyWon=true}}
   const nextKi=(ki+1)%12;
   a.innerHTML=(errs===0?'Parfait ! ':'Terminé ! ')+'<small>'+Math.round(secs)+' secondes · '+errs+' erreur'+(errs>1?'s':'')+' · tonalité de '+esc(keyName(ki))+'</small>';
   fb.className='acc-fb '+(perfect?'ok':'');
-  fb.textContent=perfect?'Tonalité réussie ✓ ('+mastered(L.id)+'/12 pour cette leçon).':mode==='guide'?'Pour valider la tonalité, refaites-la en mode « De mémoire » sans faute.':'Presque : refaites-la sans faute pour la valider.';
+  fb.textContent=dailyWon?'🔥 Défi du jour réussi ! Série : '+daily.streak+' jour'+(daily.streak>1?'s':'')+' d\'affilée.':perfect?'Tonalité réussie ✓ ('+mastered(L.id)+'/12 pour cette leçon).':mode==='guide'?'Pour valider la tonalité, refaites-la en mode « De mémoire » sans faute.':'Presque : refaites-la sans faute pour la valider.';
   const br=root.querySelector('#accStart').parentElement;
   const nb=h('button',{class:'btn',on:{click:()=>{ki=nextKi;st.set('key',ki);render();startTrain()}}},'Tonalité suivante : '+esc(keyName(nextKi))+' ▶');br.appendChild(nb);
   root.querySelectorAll('.acc-keys button').forEach((b,i)=>b.classList.toggle('ok',!!(prog[L.id]&&prog[L.id].k[i])));
@@ -334,9 +397,9 @@ function hint(){if(!training){if(chords[cur])playChord(chords[cur]);return}blind
 
 /* écouter la progression */
 async function listen(){if(playing){stopPlay();return}await audio();const beat=60/bpm,len=2*beat;const all=[];
-  chords.forEach((c,i)=>{playChord(c,{when:i*len,dur:len*0.98}).then(a=>all.push(...a))});
+  const at=[];let t=0;chords.forEach((c,i)=>{const d=stepLen(c,len);at.push(t);playChord(c,{when:t,dur:d*0.98}).then(a=>all.push(...a));t+=d});at.push(t);
   playing=all;root.querySelector('#accListen').textContent='■ Arrêter';
-  let i=0;const step=()=>{if(!playing)return;if(i>=chords.length){stopPlay();return}if(!training){cur=i;paint()}i++;playing.t=setTimeout(step,len*1000)};step()}
+  let i=0;const step=()=>{if(!playing)return;if(i>=chords.length){stopPlay();return}if(!training){cur=i;paint()}i++;playing.t=setTimeout(step,(at[i]-at[i-1])*1000)};step()}
 
 /* défi éclair : un accord au hasard, dans une tonalité au hasard, parmi les leçons commencées */
 function startChallenge(){const pool=LESSONS.filter(l=>mastered(l.id)>0);const src=pool.length?pool:LEVELS[0].lessons.concat(LEVELS[1].lessons);
@@ -356,12 +419,13 @@ function nextChallenge(first){if(!challenge)return;if(!first&&challenge.miss){ch
     root.querySelector('#accAsk').innerHTML='Score : '+challenge.score+' / '+challenge.total+'<small>'+s+' secondes · record : '+Math.max(best,challenge.score)+' / 10</small>';
     root.querySelector('#accFb').textContent='';root.querySelector('#accStart').hidden=false;chords=[];paint();return}
   challenge.n++;const l=challenge.src[Math.floor(Math.random()*challenge.src.length)];const k=Math.floor(Math.random()*12);const cs=build(l,k);
-  const c=cs[Math.floor(Math.random()*cs.length)];chords=[c];cur=0;blind=true;
+  const pool=cs.filter(x=>!x.run);const c=pool[Math.floor(Math.random()*pool.length)];chords=[c];cur=0;blind=true;
   root.querySelector('#accAsk').innerHTML='Jouez : '+esc(c.name)+'<small>Accord '+challenge.n+' sur '+challenge.total+' · vu dans « '+esc(l.t)+' »</small>';
   root.querySelector('#accFb').textContent='';buildKb();paint()}
 
 /* notes jouées (PSR, clavier de l'ordinateur, grand clavier) */
-function onNote(t,n){if(t==='on')down.add(n);else down.delete(n);if(view!=='home'&&root.offsetParent!==null)evaluate()}
+function onNote(t,n){if(t==='on')down.add(n);else down.delete(n);if(view==='home'||root.offsetParent===null)return;
+  const c=chords[cur];if(training&&c&&c.run){if(t==='on')runNote(n);return}evaluate()}
 
 PDS.register({id:'accords',titre:'Accords',icone:'🎓',
   init(el,api){P=api;root=el;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);P.onNote(onNote);renderHome()},
