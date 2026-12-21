@@ -11,6 +11,9 @@
      PDS.noteOn(n,v) / PDS.noteOff(n) -> comme si l'on jouait la touche (son courant + onNote)
      PDS.lightKey(n,bool)             -> allume une touche du grand clavier (onglet Jouer)
      PDS.mems (lecture) [{name,s:{dKey,tr,dOn,...}}], PDS.applyMem(i), PDS.addMem(nom, réglagesPartiels) -> index
+     PDS.bpm (lecture/écriture, 0 = pas de tempo) et PDS.onTempo(fn(bpm)) -> tempo commun (écho, arpégiateur, métronome)
+     PDS.out -> dernier nœud audio avant la sortie (pour enregistrer) ; change si l'on change le réglage de délai
+     PDS.onPedal(fn(bool)) -> pédale forte enfoncée / relâchée
      PDS.NN  -> ['Do','Do#','Ré',...]   PDS.show(id) -> change d'onglet   PDS.toast(texte)   PDS.ctx -> AudioContext
    Le #fragment de l'adresse n'est pas utilisé par les onglets. */
 PDS.register({id:'exemple',titre:'Exemple',icone:'⭐',
