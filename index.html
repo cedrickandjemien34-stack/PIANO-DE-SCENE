@@ -926,7 +926,7 @@ function paintMems(){const m=mems[S.mem];
   else $('memSub').textContent=mems.length?'Choisissez une mémoire ci-dessous.':'Réglez vos sons puis cliquez sur « Mémoriser ».';
   const L=$('memList');L.textContent='';mems.forEach((mm,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+mm.name;b.setAttribute('aria-pressed',String(i===S.mem));b.onclick=()=>applyMem(i);L.appendChild(b)});
   ['memSave','memRename','memUp','memDown','memDel'].forEach(id=>$(id).disabled=!m);$('memPrev').disabled=S.mem<=0;$('memNext').disabled=S.mem>=mems.length-1}
-function memStep(d){if(!mems.length)return;const i=S.mem<0?0:Math.max(0,Math.min(mems.length-1,S.mem+d));if(i!==S.mem||S.mem<0)applyMem(i)}
+function memStep(d){if(PDS.stepHook&&PDS.stepHook(d))return;if(!mems.length)return;const i=S.mem<0?0:Math.max(0,Math.min(mems.length-1,S.mem+d));if(i!==S.mem||S.mem<0)applyMem(i)}
 $('memPrev').onclick=()=>memStep(-1);$('memNext').onclick=()=>memStep(1);
 $('memAdd').onclick=()=>{const name=$('memName').value.trim()||('Morceau '+(mems.length+1));mems.push({name,s:snapshot()});S.mem=mems.length-1;saveMems();$('memName').value='';paintMems();memNote('« '+name+' » est mémorisé en position '+mems.length+'.')};
 $('memSave').onclick=()=>{const m=mems[S.mem];if(!m)return;m.s=snapshot();saveMems();paintMems();memNote('« '+m.name+' » est mis à jour.')};
@@ -1001,7 +1001,7 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
  PDS.addMem=(name,part)=>{mems.push({name:String(name||'Chant'),s:Object.assign(snapshot(),part||{})});saveMems();paintMems();return mems.length-1};
  let toastT=0;PDS.toast=t=>{let el=document.querySelector('.pds-toast');if(!el){el=document.createElement('div');el.className='pds-toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)};
  /* onglets */
- const ORDER=['jouer','accords','oreille','planning'];const tabs=$('tabs');const panes={jouer:$('mod-jouer')};const mods={};let cur=null;
+ const ORDER=['jouer','grilles','accords','oreille','planning'];const tabs=$('tabs');const panes={jouer:$('mod-jouer')};const mods={};let cur=null;
  function addTab(m){if(mods[m.id])return;mods[m.id]=m;const el=document.createElement('section');el.id='mod-'+m.id;el.className='modpane';el.hidden=true;$('mods').appendChild(el);panes[m.id]=el;
    try{m.init&&m.init(el,PDS)}catch(e){console.error(e)}paintTabs();const want=localStorage.getItem('pds.tab');if(want===m.id)PDS.show(m.id)}
  function paintTabs(){const ids=ORDER.filter(id=>id==='jouer'||mods[id]).concat(Object.keys(mods).filter(id=>!ORDER.includes(id)));tabs.hidden=ids.length<2;tabs.innerHTML='';
@@ -1011,7 +1011,9 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
    Object.entries(panes).forEach(([k,el])=>el.hidden=k!==id);cur=id;try{localStorage.setItem('pds.tab',id)}catch(e){}paintTabs();if(mods[id]&&mods[id].show)try{mods[id].show()}catch(e){}};
  PDS._addTab=addTab;PDS._mods.forEach(addTab);paintTabs();
  PDS._started=()=>{midiStarted=true};
- ['accords','oreille','planning'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
+ Object.defineProperty(PDS,'mem',{get:()=>S.mem});Object.defineProperty(PDS,'tr',{get:()=>S.tr});
+ {const pm=paintMems;paintMems=function(){pm();document.dispatchEvent(new CustomEvent('pds:mem'))}}
+ ['grilles','accords','oreille','planning'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
 }
 /* ---------- start ---------- */
 ['main','layer','left'].forEach(k=>{if(S[k]!=='none'&&!PRESET[S[k]])S[k]=k==='main'?'piano':'none'});buildKeys();paintSounds();$('nSounds').textContent=PRESETS.length;
