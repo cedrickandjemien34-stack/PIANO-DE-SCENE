@@ -1390,7 +1390,7 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
  PDS.addMem=(name,part)=>{mems.push({name:String(name||'Chant'),s:Object.assign(snapshot(),part||{})});saveMems();paintMems();return mems.length-1};
  let toastT=0;PDS.toast=t=>{let el=document.querySelector('.pds-toast');if(!el){el=document.createElement('div');el.className='pds-toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)};
  /* onglets */
- const ORDER=['jouer','grilles','transitions','analyse','accords','oreille','planning','metronome','enregistreur'];const tabs=$('tabs');const panes={jouer:$('mod-jouer')};const mods={};let cur=null;
+ const ORDER=['jouer','grilles','transitions','analyse','accords','gospel','oreille','planning','metronome','enregistreur'];const tabs=$('tabs');const panes={jouer:$('mod-jouer')};const mods={};let cur=null;
  function addTab(m){if(mods[m.id])return;mods[m.id]=m;const el=document.createElement('section');el.id='mod-'+m.id;el.className='modpane';el.hidden=true;$('mods').appendChild(el);panes[m.id]=el;
    try{m.init&&m.init(el,PDS)}catch(e){console.error(e)}paintTabs();const want=localStorage.getItem('pds.tab');if(want===m.id)PDS.show(m.id)}
  function paintTabs(){const ids=ORDER.filter(id=>id==='jouer'||mods[id]).concat(Object.keys(mods).filter(id=>!ORDER.includes(id)));tabs.hidden=ids.length<2;tabs.innerHTML='';
@@ -1402,7 +1402,7 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
  PDS._started=()=>{midiStarted=true};
  Object.defineProperty(PDS,'mem',{get:()=>S.mem});Object.defineProperty(PDS,'tr',{get:()=>S.tr});
  {const pm=paintMems;paintMems=function(){pm();document.dispatchEvent(new CustomEvent('pds:mem'))}}
- ['grilles','transitions','analyse','gammes','accords','oreille','planning','metronome','enregistreur','sauvegarde'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
+ ['grilles','transitions','analyse','gammes','accords','gospel','oreille','planning','metronome','enregistreur','sauvegarde'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
 }
 /* ---------- écran du haut, sous-onglets ---------- */
 {const SUBS=[['memoires','📋','Chants (mémoires)'],['faconner','🎛️','Façonner le son'],['nappe','🌫️','Nappe de fond'],['couches','➕','2e son et main gauche'],['effets','🎚️','Volume et effets'],['arpeges','🔁','Arpèges et accords auto'],['reglages','⚙️','Réglages et clavier']];
