@@ -735,7 +735,7 @@ function arpTick(){const pool=arpPool();if(!pool.length){arpStop();return}
 function lightArp(n){}
 function arpReset(){arpHeld.clear();arpStop()}
 function damp(midi){(voices.get(midi)||[]).forEach(v=>{if(!v.noDamp)releaseVoice(v,midi<40?0.16:0.09,true)})}
-function setSustain(on){sustain=on;$('pedSus').classList.toggle('on',on);if(!on)voices.forEach((l,m)=>{if(!held.has(m)&&!sostenutoSet.has(m))damp(m)})}
+function setSustain(on){sustain=on;PDS._pedal&&PDS._pedal(on);$('pedSus').classList.toggle('on',on);if(!on)voices.forEach((l,m)=>{if(!held.has(m)&&!sostenutoSet.has(m))damp(m)})}
 function setSost(on){sost=on;$('pedSost').classList.toggle('on',on);if(on){held.forEach(m=>sostenutoSet.add(m))}else{const s=[...sostenutoSet];sostenutoSet.clear();s.forEach(m=>{if(!held.has(m)&&!sustain)damp(m)})}}
 function setSoft(on){soft=on;$('pedSoft').classList.toggle('on',on)}
 function panic(){arpReset();refc.clear();srcMap.clear();allVoices.forEach(v=>releaseVoice(v,0.03));held.clear();sostenutoSet.clear();setSustain(false);setSost(false);setSoft(false);document.querySelectorAll('.kb .on').forEach(k=>k.classList.remove('on'))}
@@ -998,10 +998,15 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
  PDS.noteOn=(n,v)=>noteOn(n,v||90);PDS.noteOff=n=>noteOff(n);PDS.panic=()=>panic();PDS.lightKey=lightKey;
  Object.defineProperty(PDS,'mems',{get:()=>mems.map(m=>({name:m.name,s:Object.assign({},m.s)}))});
  PDS.applyMem=i=>applyMem(i);
+ // tempo commun (écho, arpégiateur, métronome) et sortie du son (enregistreur)
+ Object.defineProperty(PDS,'bpm',{get:()=>S.bpm,set:v=>{v=Math.round(+v)||0;if(v&&(v<30||v>300))return;S.bpm=v;store.set('bpm',v);dlyFromBpm();refreshers.forEach(f=>f())}});
+ PDS.onTempo=fn=>{let last=S.bpm;refreshers.push(()=>{if(S.bpm!==last){last=S.bpm;try{fn(S.bpm)}catch(e){console.error(e)}}})};
+ Object.defineProperty(PDS,'out',{get:()=>limiter});
+ {const pl=new Set();PDS.onPedal=fn=>pl.add(fn);PDS._pedal=on=>pl.forEach(fn=>{try{fn(on)}catch(e){console.error(e)}})}
  PDS.addMem=(name,part)=>{mems.push({name:String(name||'Chant'),s:Object.assign(snapshot(),part||{})});saveMems();paintMems();return mems.length-1};
  let toastT=0;PDS.toast=t=>{let el=document.querySelector('.pds-toast');if(!el){el=document.createElement('div');el.className='pds-toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)};
  /* onglets */
- const ORDER=['jouer','grilles','accords','oreille','planning'];const tabs=$('tabs');const panes={jouer:$('mod-jouer')};const mods={};let cur=null;
+ const ORDER=['jouer','grilles','accords','oreille','planning','metronome','enregistreur'];const tabs=$('tabs');const panes={jouer:$('mod-jouer')};const mods={};let cur=null;
  function addTab(m){if(mods[m.id])return;mods[m.id]=m;const el=document.createElement('section');el.id='mod-'+m.id;el.className='modpane';el.hidden=true;$('mods').appendChild(el);panes[m.id]=el;
    try{m.init&&m.init(el,PDS)}catch(e){console.error(e)}paintTabs();const want=localStorage.getItem('pds.tab');if(want===m.id)PDS.show(m.id)}
  function paintTabs(){const ids=ORDER.filter(id=>id==='jouer'||mods[id]).concat(Object.keys(mods).filter(id=>!ORDER.includes(id)));tabs.hidden=ids.length<2;tabs.innerHTML='';
@@ -1013,7 +1018,7 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
  PDS._started=()=>{midiStarted=true};
  Object.defineProperty(PDS,'mem',{get:()=>S.mem});Object.defineProperty(PDS,'tr',{get:()=>S.tr});
  {const pm=paintMems;paintMems=function(){pm();document.dispatchEvent(new CustomEvent('pds:mem'))}}
- ['grilles','accords','oreille','planning'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
+ ['grilles','accords','oreille','planning','metronome','enregistreur'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
 }
 /* ---------- start ---------- */
 ['main','layer','left'].forEach(k=>{if(S[k]!=='none'&&!PRESET[S[k]])S[k]=k==='main'?'piano':'none'});buildKeys();paintSounds();$('nSounds').textContent=PRESETS.length;
