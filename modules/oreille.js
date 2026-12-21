@@ -143,7 +143,14 @@ const PROG=[ // [degré, type, basse]
   {id:'pa3',n:'7m7♭5 – 3(7♯9) – 6m9 – 2m9 – 5(13) – 1(6/9)',c:[['7','m7b5'],['3','d7s9'],['6','m9'],['2','m9'],['5','dom13'],['1','six9']]},
   {id:'pa4',n:'♭6(7M) – ♭7(9sus4) – 1(6/9)  (fin gospel)',c:[['♭6','maj7'],['♭7','sus9'],['1','six9']]},
   {id:'pa5',n:'4(7M9) – 3m7 – 2m9 – 1/3 – 4 – 5(9sus4) – 1',c:[['4','maj9'],['3','m7'],['2','m9'],['1','maj7','3'],['4','maj9'],['5','sus9'],['1','six9']]},
-  {id:'pa6',n:'1 – 1(7)/3 – 4 – ♯4°7 – 5(13) – 3(7♯9) – 6m9',c:[['1','six9'],['1','dom7','3'],['4','maj9'],['♯4','dim7'],['5','dom13'],['3','d7s9'],['6','m9']]}]}
+  {id:'pa6',n:'1 – 1(7)/3 – 4 – ♯4°7 – 5(13) – 3(7♯9) – 6m9',c:[['1','six9'],['1','dom7','3'],['4','maj9'],['♯4','dim7'],['5','dom13'],['3','d7s9'],['6','m9']]}]},
+ {t:'Fins de chants gospel',items:[
+  {id:'pf1',n:'4(7M) – 4m6 – 1(6/9)  (le « Amen »)',c:[['4','maj7'],['4','m6'],['1','six9']]},
+  {id:'pf2',n:'♭6(7M) – ♭7(add9) – 1(6/9)  (la montée finale)',c:[['♭6','maj7'],['♭7','add9'],['1','six9']]},
+  {id:'pf3',n:'♭3(7M) – ♭6(7M) – ♭2(7M) – 1(6/9)  (fin chromatique)',c:[['♭3','maj7'],['♭6','maj7'],['♭2','maj7'],['1','six9']]},
+  {id:'pf4',n:'1 – 1(7)/♭7 – 4/6 – 4m/♭6 – 1/5 – 5(13) – 1  (basse qui descend)',c:[['1','maj'],['1','dom7','♭7'],['4','maj','6'],['4','min','♭6'],['1','maj','5'],['5','dom13'],['1','six9']]},
+  {id:'pf5',n:'6m9 – ♭6(9) – 5(13sus4) – 1(6/9)',c:[['6','m9'],['♭6','dom9'],['5','sus13'],['1','six9']]},
+  {id:'pf6',n:'2m9 – 5(9sus4) – 5(13♭9) – 1(7M9) – ♭7(9) – 1',c:[['2','m9'],['5','sus9'],['5','d13b9'],['1','maj9'],['♭7','dom9'],['1','six9']]}]}
 ];
 const PROGMAP={};PROG.forEach(L=>L.items.forEach(it=>PROGMAP[it.id]=it));
 
@@ -164,6 +171,9 @@ const TON=[ // trouver la tonalité : progressions jouées sans annonce
 ];
 
 /* Chaque exercice : niveaux, et make(level) -> question {tonic?, opts:[{id,big,small,pcs?,bass?}], answer:id, play(t0), show:notes[], ctx:bool} */
+/* modulations : un chant finit dans une tonalité, la transition mène à une autre */
+const MODUL=['','+1 · un demi-ton','+2 · un ton','+3 · une tierce mineure','+4 · une tierce majeure','+5 · une quarte','+6 · un triton','+7 · une quinte','+8 · une sixte mineure','+9 · une sixte majeure','+10 · une septième mineure','+11 · une septième majeure'];
+const MODUL_EX=['','Do → Do♯ (Ré♭)','Do → Ré','Do → Mi♭','Do → Mi','Do → Fa','Do → Fa♯','Do → Sol','Do → La♭','Do → La','Do → Si♭','Do → Si'];
 const MODS=[
  {id:'int',titre:'Intervalles',desc:'La distance entre deux notes. La base pour retrouver une mélodie.',
   levels:[{t:'Tierce, quinte, octave',i:['3M','5J','8']},{t:'+ seconde et quarte',i:['2M','3M','4J','5J','8']},{t:'+ tierce mineure et sixte',i:['2M','3m','3M','4J','5J','6M','8']},{t:'Tous dans l’octave',i:['2m','2M','3m','3M','4J','TT','5J','6m','6M','7m','7M','8']},{t:'Jusqu’à la 9e',i:INT.map(x=>x[0])}],
@@ -211,6 +221,15 @@ const MODS=[
    return{tonic,answer:it.id,prog:true,opts:ids.map(x=>({id:x.id,big:x.n,small:x.c.map(c=>spellDeg(tonic,c[0])+T[c[1]].s+(c[2]?'/'+spellDeg(tonic,c[2]):'')).join(' – '),it:x})),
      show:vo[vo.length-1],info:'Tonalité : '+keyName(tonic)+' majeur',
      play(t){return playSeq(vo,t,dur)+0.5},hear(o){playSeq(voiceProg(tonic,o.it.c),0,dur)},chart:it,voicings:vo}}},
+ {id:'mod',titre:'Modulations entre deux chants',desc:'Un chant se termine, une transition gospel mène au suivant : de combien la tonalité est-elle montée ?',
+  levels:[{t:'Demi-ton, ton ou quarte',i:[1,2,5]},{t:'Jusqu’à la quarte',i:[1,2,3,4,5]},{t:'Toutes les distances',i:[1,2,3,4,5,6,7,8,9,10,11]}],
+  make(L){const ids=this.levels[L].i;const d=pick(ids);const a=tonicOf();const b=(a+d)%12;const dur=1.1*sp();
+   const v1=voiceProg(a,[['1','maj'],['4','maj'],['5','dom7'],['1','six9']]);
+   const v2=voiceProg(b,pick([[['2','m9'],['5','dom13'],['1','six9']],[['5','sus9'],['5','d13b9'],['1','six9']],[['♭6','maj7'],['♭7','add9'],['1','six9']]]));
+   return{tonic:a,answer:'m'+d,opts:ids.map(x=>({id:'m'+x,big:MODUL[x],small:MODUL_EX[x],pcs:[(a+x)%12],notes:[48+(a+x)%12,60+(a+x)%12,64+(a+x)%12,67+(a+x)%12]})),
+     show:v2[v2.length-1],info:'Départ : '+keyName(a)+' majeur',
+     play(t){const e=playSeq(v1,t,dur);return playSeq(v2,e+0.15,dur*1.15)+0.4},hear(o){play(o.notes,0,1.8,72)},
+     midiMatch(ns,opts){if(ns.length!==1)return null;const o=opts.find(x=>x.pcs[0]===ns[0]%12);return o?o.id:'?'}}}},
  {id:'ton',titre:'Trouver la tonalité',desc:'Un chant commence : trouve la note de repos (la tonique) en cherchant sur ton clavier.',
   levels:TON.map(x=>({t:x.t})),
   make(L){const tonic=rnd(12);const it=PROGMAP[pick(TON[L].pool)];const vo=voiceProg(tonic,it.c);const dur=1.4*sp();
@@ -234,7 +253,16 @@ function unlocked(mod){return O.all?MODMAP[mod].levels.length-1:Math.min(ms(mod)
 function itemLabel(mod,k){const m=MODMAP[mod];
   if(mod==='int')return(INTMAP[k]||[k,k])[1];if(mod==='acc')return T[k]?T[k].n+(T[k].s?' ('+T[k].s+')':''):k;
   if(mod==='ren'){return['État fondamental','1er renversement','2e renversement','3e renversement'][+k.slice(1)]||k}
-  if(mod==='prog')return PROGMAP[k]?PROGMAP[k].n:k;if(mod==='deg')return'Degré '+k;if(mod==='kch')return'Degré '+k;if(mod==='ton')return'Trouver la tonique';return k}
+  if(mod==='prog')return PROGMAP[k]?PROGMAP[k].n:k;if(mod==='deg')return'Degré '+k;if(mod==='kch')return'Degré '+k;if(mod==='ton')return'Trouver la tonique';if(mod==='mod')return'Modulation '+(MODUL[+k.slice(1)]||k);return k}
+
+/* ---------------- défi du jour : 10 questions variées, à ton niveau, les mêmes toute la journée ---------------- */
+let DAY=store.get('daily',{last:'',streak:0,best:{}});
+function seeded(str){let x=2166136261;for(let i=0;i<str.length;i++){x^=str.charCodeAt(i);x=Math.imul(x,16777619)}return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%100000)/100000}}
+function dailyPlan(){const r=seeded('oreille'+today());const mods=MODS.map(m=>m.id);for(let i=mods.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[mods[i],mods[j]]=[mods[j],mods[i]]}
+  return Array.from({length:N},(_,i)=>{const id=mods[i%mods.length];const u=unlocked(id);return[id,Math.max(0,u-(r()<0.35?1:0))]})}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dayStreak(){return DAY.last===today()||DAY.last===yesterday()?DAY.streak:0}
+async function startDaily(){await ready();const plan=dailyPlan();cur={daily:true,plan,mod:plan[0][0],lv:plan[0][1],i:0,res:[],q:null,answered:false,miss:[]};view='q';next()}
 
 /* ---------------- interface ---------------- */
 const CSS=`
@@ -290,6 +318,7 @@ const CSS=`
 .oreille-seg button:last-child{border-right:0}.oreille-seg button[aria-pressed=true]{background:var(--felt,#2f6fdc);font-weight:600}
 .oreille-weak{margin:0;padding-left:20px}.oreille-weak li{margin:4px 0}
 .oreille-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.oreille-daily{border-color:var(--gold,#8fbfff)}
 .oreille-primary{background:var(--felt,#2f6fdc)!important;border-color:var(--felt,#2f6fdc)!important}
 @media (max-width:560px){.oreille-kb .w span{display:none}.oreille-opts{grid-template-columns:1fr 1fr}.oreille-big{font-size:32px}}
 `;
@@ -305,11 +334,14 @@ function render(){if(!root)return;if(view==='home')renderHome();else if(view==='
 function renderHome(){const tot=ST._tot||0,ok=ST._ok||0;
   root.innerHTML=`<div class="oreille-root"><div class="oreille-head"><div><h2>Entraînement de l’oreille</h2><p>Écoute, reconnais, puis réponds en cliquant ou en jouant sur ton clavier.</p></div>
   <div class="oreille-stats"><span class="oreille-pill">Série de jours : <b>${streak()}</b></span><span class="oreille-pill">Réponses : <b>${tot}</b></span><span class="oreille-pill">Réussite : <b>${tot?Math.round(ok/tot*100):0} %</b></span></div></div>
+  <div class="oreille-mod oreille-daily"><h3>🔥 Défi du jour</h3><p>10 questions variées, choisies pour aujourd’hui à ton niveau. 7 bonnes réponses pour le réussir.${dayStreak()?' Série : <b>'+dayStreak()+' jour'+(dayStreak()>1?'s':'')+'</b> d’affilée.':''}${DAY.last===today()?' <b style="color:var(--ok,#5fbf7a)">✓ Réussi aujourd’hui ('+(DAY.best[today()]||0)+'/10).</b>':''}</p>
+   <div class="oreille-row"><button class="btn ${DAY.last===today()?'':'oreille-primary'}" data-daily>${DAY.last===today()?'Le refaire':'Relever le défi'}</button></div></div>
   <div class="oreille-tabs"><button class="btn" data-go="prog">Mes progrès</button><button class="btn" data-go="set">Réglages</button></div>
   <div class="oreille-grid">${MODS.map(m=>{const u=unlocked(m.id),n=m.levels.length,done=Object.values(ms(m.id).lv).filter(x=>x.best>=8).length;
    return`<div class="oreille-mod"><h3>${h(m.titre)}</h3><p>${h(m.desc)}</p><div class="oreille-lv">Niveau ${u+1} sur ${n} · ${h(m.levels[u].t)}</div><div class="oreille-bar"><i style="width:${Math.round(done/n*100)}%"></i></div>
    <div class="oreille-row"><button class="btn oreille-primary" data-start="${m.id}">Continuer</button><button class="btn" data-lv="${m.id}">Choisir un niveau</button></div></div>`}).join('')}</div></div>`;
   root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{view=b.dataset.go;render()});
+  root.querySelector('[data-daily]').onclick=startDaily;
   root.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>start(b.dataset.start,unlocked(b.dataset.start)));
   root.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{cur={mod:b.dataset.lv};view='levels';render()})}
 
@@ -322,7 +354,7 @@ function home(){stopAll();cur=null;view='home';render()}
 
 const N=10;
 async function start(mod,lv){await ready();cur={mod,lv,i:0,res:[],q:null,answered:false,miss:[]};view='q';next()}
-function next(){const m=MODMAP[cur.mod];let q,guard=0;do{q=m.make(cur.lv)}while(cur.q&&q.answer===cur.q.answer&&guard++<2&&m.levels.length);cur.q=q;cur.answered=false;cur.heard=null;render();setTimeout(()=>playQ(false),250)}
+function next(){if(cur.daily){const s=cur.plan[cur.res.length]||cur.plan[0];cur.mod=s[0];cur.lv=s[1]}const m=MODMAP[cur.mod];let q,guard=0;do{q=m.make(cur.lv)}while(cur.q&&q.answer===cur.q.answer&&guard++<2&&m.levels.length);cur.q=q;cur.answered=false;cur.heard=null;render();setTimeout(()=>playQ(false),250)}
 function playQ(noCtx){if(!cur||!cur.q)return;stopAll();const t0=0.05;cur.q.play(t0,noCtx)}
 
 function kbHtml(lo,hi){let w=[],html='';for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(m%12))w.push(m);const ww=100/w.length;
@@ -331,10 +363,10 @@ function kbHtml(lo,hi){let w=[],html='';for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].
   return`<div class="oreille-kb">${html}</div>`}
 
 function renderQ(){const m=MODMAP[cur.mod],q=cur.q,L=m.levels[cur.lv];
-  const ask={int:'Quel intervalle entends-tu ?',acc:'Quelle est la couleur de cet accord ?',ren:'Quelle position (quelle note à la basse) ?',kch:'Quel accord de la tonalité ?',deg:'Quelle note de la gamme ?',prog:'Quelle progression entends-tu ?',ton:'Quelle est la tonique (la note de repos) ?'}[m.id];
-  const midiTip=O.midi&&!q.prog?(q.noAuto?'Cherche la note sur ton clavier (PSR ou l’écran), puis clique sur son nom.':m.id==='int'?'Ou joue les deux notes sur ton clavier.':m.id==='deg'?'Ou joue la note sur ton clavier.':m.id==='ren'?'Ou joue l’accord sur ton clavier avec la bonne note à la basse.':'Ou joue l’accord sur ton clavier (n’importe quelle position).'):'';
+  const ask={int:'Quel intervalle entends-tu ?',acc:'Quelle est la couleur de cet accord ?',ren:'Quelle position (quelle note à la basse) ?',kch:'Quel accord de la tonalité ?',deg:'Quelle note de la gamme ?',prog:'Quelle progression entends-tu ?',ton:'Quelle est la tonique (la note de repos) ?',mod:'De combien la tonalité monte-t-elle ?'}[m.id];
+  const midiTip=O.midi&&!q.prog?(q.noAuto?'Cherche la note sur ton clavier (PSR ou l’écran), puis clique sur son nom.':m.id==='int'?'Ou joue les deux notes sur ton clavier.':m.id==='deg'?'Ou joue la note sur ton clavier.':m.id==='mod'?'Ou joue la nouvelle tonique (la note de repos du 2e chant) sur ton clavier.':m.id==='ren'?'Ou joue l’accord sur ton clavier avec la bonne note à la basse.':'Ou joue l’accord sur ton clavier (n’importe quelle position).'):'';
   root.innerHTML=`<div class="oreille-root"><div class="oreille-q">
-   <div class="oreille-qtop"><span>${h(m.titre)} · Niveau ${cur.lv+1} : ${h(L.t)}</span><span class="oreille-dots">${Array.from({length:N},(_,i)=>`<i class="${i<cur.res.length?(cur.res[i]?'ok':'ko'):i===cur.i?'cur':''}"></i>`).join('')}</span></div>
+   <div class="oreille-qtop"><span>${cur.daily?'🔥 Défi du jour · ':''}${h(m.titre)} · Niveau ${cur.lv+1} : ${h(L.t)}</span><span class="oreille-dots">${Array.from({length:N},(_,i)=>`<i class="${i<cur.res.length?(cur.res[i]?'ok':'ko'):i===cur.i?'cur':''}"></i>`).join('')}</span></div>
    <div class="oreille-row"><p class="oreille-ask">${h(ask)}</p><span class="oreille-pill">${h(q.info||'')}</span></div>
    <div class="oreille-row"><button class="btn oreille-primary" data-replay>Réécouter</button>${q.ctx?'<button class="btn" data-noctx>Sans la cadence</button><button class="btn" data-cad>Cadence seule</button>':''}${m.id==='prog'||m.id==='ton'?'':''}<button class="btn" data-quit>Arrêter la série</button></div>
    <div class="oreille-opts ${q.prog?'wide':''} ${q.keys?'keys':''}">${q.opts.map(o=>`<button class="oreille-opt" data-o="${h(o.id)}"><b>${h(o.big)}</b>${o.small&&(!q.prog||cur.answered)?'<small>'+h(o.small)+'</small>':''}</button>`).join('')}</div>
@@ -372,10 +404,20 @@ function choose(id,fromMidi){const q=cur.q,m=MODMAP[cur.mod];
   $('[data-next]').focus()}
 function advance(){if(!cur)return;cur.i++;if(cur.res.length>=N){finish();return}next()}
 
-function finish(){stopAll();const m=MODMAP[cur.mod];const score=cur.res.filter(Boolean).length;const s=ms(m.id);const r=s.lv[cur.lv]||{best:0,runs:0};r.runs++;if(score>r.best)r.best=score;s.lv[cur.lv]=r;
+function finish(){stopAll();if(cur.daily){const sc=cur.res.filter(Boolean).length;cur.score=sc;const t=today();DAY.best[t]=Math.max(DAY.best[t]||0,sc);
+    cur.won=sc>=7&&DAY.last!==t;if(cur.won){DAY.streak=DAY.last===yesterday()?DAY.streak+1:1;DAY.last=t}
+    const keep={};Object.keys(DAY.best).sort().slice(-30).forEach(k=>keep[k]=DAY.best[k]);DAY.best=keep;store.set('daily',DAY);view='sum';render();return}
+  const m=MODMAP[cur.mod];const score=cur.res.filter(Boolean).length;const s=ms(m.id);const r=s.lv[cur.lv]||{best:0,runs:0};r.runs++;if(score>r.best)r.best=score;s.lv[cur.lv]=r;
   cur.score=score;cur.unlock=false;if(score>=8&&cur.lv>=s.un&&cur.lv<m.levels.length-1){s.un=cur.lv+1;cur.unlock=true}saveStats();view='sum';render()}
 
-function renderSum(){const m=MODMAP[cur.mod];const sc=cur.score;const last=cur.lv>=m.levels.length-1;
+function renderDailySum(){const sc=cur.score;const t=today();const won=DAY.last===t;
+  const msg=cur.won?'🔥 Défi du jour réussi ! Série : '+DAY.streak+' jour'+(DAY.streak>1?'s':'')+' d’affilée.':won?'Défi déjà réussi aujourd’hui : bel entraînement en plus !':'Il faut 7 bonnes réponses sur 10 pour réussir le défi. Tu peux le refaire aujourd’hui.';
+  root.innerHTML=`<div class="oreille-root"><div class="oreille-q oreille-sum"><div class="oreille-qtop"><span>🔥 Défi du jour</span></div>
+  <p class="oreille-big">${sc} / ${N}</p><p class="oreille-ask">${h(msg)}</p>
+  ${cur.miss.length?'<div><p class="oreille-hint">Ce que tu as confondu (entendu → répondu) :</p><ul class="oreille-weak">'+cur.miss.map(x=>'<li>'+h(x.big+' → '+x.said)+'</li>').join('')+'</ul></div>':''}
+  <div class="oreille-row"><button class="btn ${won?'':'oreille-primary'}" data-again>Refaire le défi</button><button class="btn ${won?'oreille-primary':''}" data-home>Retour aux exercices</button></div></div></div>`;
+  $('[data-again]').onclick=startDaily;$('[data-home]').onclick=home}
+function renderSum(){if(cur.daily)return renderDailySum();const m=MODMAP[cur.mod];const sc=cur.score;const last=cur.lv>=m.levels.length-1;
   const msg=sc===10?'Parfait ! Ton oreille est prête pour la suite.':sc>=8?'Très bien !':sc>=5?'Bon travail. Encore une série et tu y es.':'Courage : refais ce niveau, l’oreille progresse à chaque série.';
   const grouped={};cur.miss.forEach(x=>{const k=x.big+' → '+x.said;grouped[k]=(grouped[k]||0)+1});
   root.innerHTML=`<div class="oreille-root"><div class="oreille-q oreille-sum"><div class="oreille-qtop"><span>${h(m.titre)} · Niveau ${cur.lv+1} : ${h(m.levels[cur.lv].t)}</span></div>
