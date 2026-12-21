@@ -108,11 +108,29 @@ function ENGINE(){
       /* basse : pas de note « fantôme » sans vraie énergie à sa fondamentale (Fa2 inventé par Fa3 + Do4…) */
       for(let n=0;n<NN&&LO+n<52;n++){const f0=v[n+(LO-SLO)];if(h[n]>f0)h[n]=f0}
       for(let n=0;n<NN;n++)act[b*NN+n]=h[n];
-      if((b&15)===0)prog(0.75+0.24*b/B,'Reconnaissance des notes…')}
+      if((b&15)===0)prog(0.75+0.17*b/B,'Reconnaissance des notes…')}
     let em=0;for(let b=0;b<B;b++)if(en[b]>em)em=en[b];const energy=new Float32Array(B);for(let b=0;b<B;b++)energy[b]=em?Math.sqrt(en[b]/em):0;
+    const mel=melodyCands(x,sr,tuning,(p,t)=>prog(0.92+0.07*p,t));
     prog(1,'Terminé');
-    return{beats:Float64Array.from(bt),bpm:bb.bpm,act,energy,tuning,dur,NN,LO}}
-  return{features,fft}
+    return{beats:Float64Array.from(bt),bpm:bb.bpm,act,energy,tuning,dur,NN,LO,mel}}
+  /* --- mélodie : candidats de hauteur par image (somme d'harmoniques, au 1/10 de demi-ton) --- */
+  function melodyCands(x,sr,tuning,prog){const N=2048,H=256,w=hann(N),nf=Math.max(1,Math.floor((x.length-N)/H)+1),half=N/2;
+    const LOm=40,HIm=96,R=10,NB=(HIm-LOm)*R,KC=6;const re=new Float64Array(N),im=new Float64Array(N),mag=new Float64Array(half),sal=new Float64Array(NB);
+    const cb=new Int16Array(nf*KC).fill(-1),cv=new Float32Array(nf*KC),en=new Float32Array(nf);const kmax=Math.min(half-2,Math.floor(3000*N/sr));
+    const HW=[1,.8,.64,.51,.41,.33,.26,.21];
+    for(let f=0;f<nf;f++){const off=f*H;let e=0;for(let i=0;i<N;i++){const v=(x[off+i]||0);re[i]=v*w[i];im[i]=0;e+=v*v}fft(re,im);en[f]=Math.sqrt(e/N);
+      let mx=0;for(let k=1;k<=kmax+1;k++){mag[k]=Math.sqrt(Math.hypot(re[k],im[k]));if(mag[k]>mx)mx=mag[k]}
+      sal.fill(0);if(mx>0){
+        for(let k=2;k<=kmax;k++){const a=mag[k];if(a<0.08*mx||a<mag[k-1]||a<mag[k+1])continue;
+          const l0=Math.log(mag[k-1]+1e-9),l1=Math.log(a+1e-9),l2=Math.log(mag[k+1]+1e-9),dd=0.5*(l0-l2)/(l0-2*l1+l2||1e-9);const fr=(k+dd)*sr/N;
+          for(let h=1;h<=8;h++){const m=69+12*Math.log2(fr/h/440)-tuning;if(m<LOm-0.5)break;if(m>HIm)continue;const b=(m-LOm)*R;
+            const b0=Math.round(b);for(let q=b0-2;q<=b0+2;q++){if(q<0||q>=NB)continue;const dist=Math.abs(q-b)/R;sal[q]+=a*HW[h-1]*Math.cos(dist*Math.PI)*Math.cos(dist*Math.PI)}}}}
+      /* garde les KC plus forts pics de saillance */
+      for(let c=0;c<KC;c++){let bi=-1,bv=0;for(let q=1;q<NB-1;q++){const v=sal[q];if(v>bv&&v>=sal[q-1]&&v>=sal[q+1]){let used=false;for(let d=0;d<c;d++)if(Math.abs(cb[f*KC+d]-q)<5){used=true;break}if(!used){bv=v;bi=q}}}
+        if(bi<0)break;cb[f*KC+c]=bi;cv[f*KC+c]=bv}
+      if((f&255)===0)prog(f/nf,'Écoute de la mélodie…')}
+    return{cb,cv,en,KC,R,LOm,fps:sr/H,t0:N/2/sr,nf}}
+  return{features,fft,melodyCands}
 }
 
 /* ======================= ÉTIQUETAGE (accords, tonalité) ======================= */
@@ -226,11 +244,40 @@ function label(F,opt){opt=Object.assign({rich:2,sw:.55,alpha:.32,bpb:4},opt||{})
       const k=keyOf(c).key;if(k!==last){if(run&&run.k===k){run.n++;if(run.n>=2){mods.push({b:run.b,key:k});last=k;run=null}}else run={k,b:b+Wn/2,n:1}}else run=null}}
   return{segs:m,key:K.key,keyConf:K.conf,mods}}
 
+/* ======================= MÉLODIE / SOLO ======================= */
+/* suit la voix principale parmi les candidats (Viterbi : sauts coûteux, silence possible) puis découpe en notes */
+function trackMelody(M,opt){opt=Object.assign({lo:52,hi:96,jump:.06,voice:.45,reatt:2.5,minLen:.1},opt||{});const{cb,cv,en,KC,R,LOm,fps,t0,nf}=M;
+  const lo=(opt.lo-LOm)*R,hi=(opt.hi-LOm)*R;
+  /* normalisation : 95e centile des saillances retenues */
+  const all=[];for(let f=0;f<nf;f+=3){const v=cv[f*KC];if(cb[f*KC]>=0)all.push(v)}all.sort((a,b)=>a-b);const ref=all[Math.floor(all.length*.95)]||1;
+  const S=KC+1,U=KC;let prev=new Float64Array(S),bk=new Int8Array(nf*S);const pb=new Int16Array(S).fill(-1);
+  const scoreOf=(f,c)=>{const b=cb[f*KC+c];if(b<0||b<lo||b>hi)return -9;return Math.min(1.5,cv[f*KC+c]/ref)};
+  for(let f=0;f<nf;f++){const cur=new Float64Array(S);
+    for(let c=0;c<S;c++){const sc=c===U?opt.voice:scoreOf(f,c);if(sc<-5){cur[c]=-1e9;continue}let best=-1e18,bi=U;
+      if(f===0){cur[c]=sc;continue}
+      for(let d=0;d<S;d++){let v=prev[d];if(v<-1e8)continue;if(c!==U&&d!==U){const b1=cb[(f-1)*KC+d],b2=cb[f*KC+c];const j=Math.abs(b1-b2)/R;v-=opt.jump*Math.min(j,12)+(j>0.6?.05:0)}
+        else if(c!==d)v-=.08;if(v>best){best=v;bi=d}}
+      cur[c]=best+sc;bk[f*S+c]=bi}
+    prev=cur}
+  let c=0,bv=-1e18;for(let d=0;d<S;d++)if(prev[d]>bv){bv=prev[d];c=d}
+  const pitch=new Float32Array(nf),str=new Float32Array(nf);for(let f=nf-1;f>=0;f--){if(c===U){pitch[f]=0}else{pitch[f]=LOm+cb[f*KC+c]/R;str[f]=cv[f*KC+c]/ref}c=f>0?bk[f*S+c]:0}
+  /* notes : demi-ton arrondi stable >= 3 images ; nouvelle attaque si l'énergie remonte nettement */
+  const notes=[];let cur=null;const minF=Math.max(2,Math.round(opt.minLen*fps));
+  for(let f=0;f<=nf;f++){const p=f<nf?pitch[f]:0;const n=p?Math.round(p):0;
+    let reatt=false;if(cur&&n===cur.n&&f>=3&&f<nf&&f-cur.f0>=minF){const a=Math.min(str[f-2],str[f-3]),b=str[f];if(b>a*opt.reatt&&b>0.25)reatt=true}
+    if(cur&&(n!==cur.n||reatt)){/* changement : vérifier qu'il tient */let hold=0;for(let q=f;q<Math.min(nf,f+minF);q++){if(pitch[q]&&Math.round(pitch[q])===n)hold++}
+      if(n&&!reatt&&hold<minF&&f<nf){cur.f1=f+1;continue}
+      if(cur.f1-cur.f0>=minF)notes.push(cur);cur=null}
+    if(!cur&&n)cur={n,f0:f,f1:f+1,s:0,c:0};if(cur){cur.f1=f+1;cur.s+=str[f]||0;cur.c++}}
+  const out=notes.map(x=>({t0:t0+x.f0/fps-0.5/fps,t1:t0+x.f1/fps,m:x.n,v:Math.max(30,Math.min(120,Math.round(50+50*x.s/x.c)))}));
+  /* fusionne les notes identiques séparées par un trou < 40 ms */
+  const m=[];for(const x of out){const l=m[m.length-1];if(l&&l.m===x.m&&x.t0-l.t1<0.04&&false)l.t1=x.t1;else m.push(x)}return m}
+
 /* ======================= NOTATION ======================= */
 const FR={sharp:['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],flat:['Do','Ré♭','Ré','Mi♭','Mi','Fa','Sol♭','Sol','La♭','La','Si♭','Si']},
       EN={sharp:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],flat:['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B']};
 FR.mix=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];EN.mix=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-const FLATMAJ=new Set([1,3,5,8,10]);
+const FLATMAJ=new Set([1,3,5,6,8,10]);
 function spell(key){if(key==null||key<0)return'mix';const maj=key<12?key:mod(key-12+3,12);return maj===0?'mix':FLATMAJ.has(maj)?'flat':'sharp'}
 function nn(pc,key,en){return(en?EN:FR)[spell(key)][mod(pc,12)]}
 function keyName(k,en){if(k==null||k<0)return'';return k<12?nn(k,k,en)+(en?' major':' majeur'):nn(k-12,k,en)+(en?' minor':' mineur')}
@@ -262,7 +309,7 @@ function voicing(c){const iv=ivsOf(c.suf);const bass=c.bass!=null?c.bass:c.root;
   return{lh,rh,all:[...new Set(lh.concat(rh))].sort((a,b)=>a-b)}}
 
 /* ======================= INTERFACE ======================= */
-let P=null,root=null,O={rich:3,mode:'fr',bpb:4,sw:.55,speed:1},LIB=[],cur=null,F=null,audioURL=null,raf=0,worker=null,busy=false;
+let P=null,root=null,O={rich:3,mode:'fr',bpb:4,sw:.55,speed:1,view:'acc',reg:'aigu',mlen:.1},LOOP={a:null,b:null,on:false},LIB=[],cur=null,F=null,audioURL=null,raf=0,worker=null,busy=false;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))LIB=v}catch(e){}try{Object.assign(O,JSON.parse(localStorage.getItem(OKEY))||{})}catch(e){}}
 function saveO(){try{localStorage.setItem(OKEY,JSON.stringify(O))}catch(e){}}
 function saveLib(){for(let n=LIB.length;n>0;n--){try{localStorage.setItem(KEY,JSON.stringify(LIB));return}catch(e){LIB.pop()}}}
@@ -295,10 +342,20 @@ const CSS=`
 .ana-kb{position:relative;flex:1 1 420px;min-width:260px;height:clamp(54px,9vw,78px);user-select:none}
 .ana-kb span{position:absolute;top:0;height:100%;border:1px solid #222;background:#f2f5fa;border-radius:0 0 3px 3px;box-sizing:border-box}
 .ana-kb span.k{height:62%;background:#222;z-index:1;border-color:#000}
-.ana-kb span.on{background:var(--gold,#8fbfff)!important}.ana-kb span.lh{background:#5ea0ff!important}
+.ana-kb span.on{background:var(--gold,#8fbfff)!important}.ana-kb span.lh{background:#2f5fc4!important}
+.ana-modes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ana-modes button[aria-pressed=true]{background:var(--gold,#8fbfff);color:#0b1020}
+.ana-roll{width:100%;height:120px;display:block;border-radius:8px;background:rgba(255,255,255,.04);cursor:pointer}
+.ana-loop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}.ana-loop .btn{padding:4px 10px;min-height:0}
+.ana-loop .ana-on{background:var(--gold,#8fbfff);color:#0b1020}
+.ana-mel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.ana-mbar{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:14px 6px 6px;position:relative;display:flex;flex-wrap:wrap;gap:3px;min-height:40px}
+.ana-mbar .ana-n{position:absolute;top:1px;left:5px;font-size:10px;opacity:.4}
+.ana-mn{padding:3px 6px;border-radius:5px;background:rgba(255,255,255,.06);cursor:pointer;font-size:14px;font-weight:600}
+.ana-mn:hover{background:rgba(255,255,255,.14)}.ana-mn.ana-cur{background:var(--gold,#8fbfff);color:#0b1020}
 .ana-legend{font-size:12px;opacity:.65}.ana-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
 .ana-c{scroll-margin-top:calc(var(--ana-top,0px) + var(--ana-stick,200px) + 12px)}
-@media(max-width:700px){.ana-play{flex-direction:column;align-items:stretch}.ana-play video{width:100%;max-height:130px}.ana-kb{flex-basis:100%}}
+@media(max-width:700px){.ana-legend{display:none}.ana-roll{height:96px!important}.ana-play audio{flex:none;width:100%}.ana-play{flex-direction:column;align-items:stretch}.ana-play video{width:100%;max-height:130px}.ana-kb{flex-basis:100%}}
 @media(max-height:560px){.ana-stick{position:static}}
 .ana-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .ana-bar4{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 6px 4px;display:flex;gap:4px;min-height:44px;position:relative}
@@ -366,7 +423,7 @@ async function analyzeFile(file){if(busy)return;busy=true;stopPlay();
     progress(0.25,'Analyse…');F=await runEngine(d.x,d.sr);
     if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(file);
     cur={id:uid(),name:file.name.replace(/\.[^.]+$/,''),date:Date.now(),data:pack(F),edits:{},rich:O.rich,file:file.name,video:/^video|\.mp4$|\.mov$|\.webm$/i.test(file.type+file.name)};
-    relabel();LIB.unshift(cur);if(LIB.length>12)LIB.length=12;saveLib();
+    LOOP={a:null,b:null,on:false};cur.mreg=O.reg;cur.mlen=O.mlen;cur.mel=packMel(retrack());relabel();LIB.unshift(cur);if(LIB.length>12)LIB.length=12;saveLib();
     el.prog.hidden=true;paint();paintLib();P.toast&&P.toast('Analyse terminée : '+keyName(cur.key,O.mode==='en'))}
   catch(e){console.error(e);el.prog.hidden=false;el.prog.querySelector('i').style.width='0';
     el.progT.textContent=e&&e.message==='long'?'Ce fichier dépasse 15 minutes : coupez-le ou choisissez un extrait.':
@@ -392,49 +449,124 @@ function paint(){if(!cur){el.res.hidden=true;return}el.res.hidden=false;const ke
       const rep=s.b0<b0&&b===Math.max(0,b0);
       cells+=`<div class="ana-c${s.ed?' ana-ed':''}${rep?' ana-rep':''}" data-s="${si}" data-b="${b}" title="${fmt(beatTime(b))}">${chordHTML(s,keyAt(b),O.mode)}</div>`}
     html+=`<div class="ana-bar4${(cells.match(/ana-c/g)||[]).length>2?' ana-3':''}"><span class="ana-n">${bi+1}</span>${cells}</div>`});
-  const kn=keyName(key,O.mode==='en');
+  const kn=keyName(key,O.mode==='en'),mel=O.view==='mel',ML=melNotes();
+  const SPEEDS=[1,.9,.8,.75,.7,.6,.5,.4,.3];
   el.res.innerHTML=`<div class="ana-wrap">
    <div class="ana-head"><h2>${esc(cur.name)}</h2><span class="ana-pill">Tonalité <b>${esc(kn)}</b></span><span class="ana-pill">Tempo <b>${Math.round(O.bpb===8?F.bpm/2:F.bpm)}</b></span>
      <span class="ana-pill">Accord <b>${F.tuning>=0?'+':''}${Math.round(F.tuning*100)}</b> cents</span></div>
    <div class="ana-stick" id="anaStick">
-   ${audioURL?`<div class="ana-play"><${cur.video?'video':'audio'} id="anaPlayer" src="${audioURL}" controls preload="auto"></${cur.video?'video':'audio'}></div>`:`<div class="ana-note">Pour réécouter en suivant les accords, rechargez le fichier « ${esc(cur.file||'')} ».</div>`}
+   <div class="ana-modes"><button class="btn" data-view="acc" aria-pressed="${!mel}">🎹 Accords</button><button class="btn" data-view="mel" aria-pressed="${mel}">🎸 Mélodie / solo</button>
+     ${audioURL?`<span class="ana-loop"><label>Vitesse <select id="anaSpeed">${SPEEDS.map(v=>`<option value="${v}">${Math.round(v*100)} %</option>`).join('')}</select></label>
+     <button class="btn${LOOP.a!=null?' ana-on':''}" id="anaLA" title="Début de la boucle à l'endroit écouté">A${LOOP.a!=null?' '+fmt(LOOP.a):''}</button><button class="btn${LOOP.b!=null?' ana-on':''}" id="anaLB" title="Fin de la boucle">B${LOOP.b!=null?' '+fmt(LOOP.b):''}</button>
+     <button class="btn${LOOP.on?' ana-on':''}" id="anaLoop">⟲ Boucle</button>${LOOP.a!=null||LOOP.b!=null?'<button class="btn" id="anaLX" title="Effacer la boucle">✕</button>':''}</span>`:''}</div>
+   ${audioURL?`<div class="ana-play"><${cur.video?'video':'audio'} id="anaPlayer" src="${audioURL}" controls preload="auto"></${cur.video?'video':'audio'}></div>`:`<div class="ana-note">Pour réécouter en suivant ${mel?'les notes':'les accords'}, rechargez le fichier « ${esc(cur.file||'')} ».</div>`}
+   ${mel?'<canvas class="ana-roll" id="anaRoll"></canvas>':''}
    <div class="ana-now"><div class="ana-names"><div class="ana-big" id="anaBig">—</div><div class="ana-next" id="anaNext"></div></div><div class="ana-kb" id="anaKb"></div></div>
-   <div class="ana-legend"><i style="background:#5ea0ff"></i>main gauche (basse)<i style="background:var(--gold,#8fbfff)"></i>main droite</div></div>
-   <div class="ana-row">
+   <div class="ana-legend">${mel?'<i style="background:var(--gold,#8fbfff)"></i>note de la mélodie<i style="background:#2f5fc4"></i>basse de l\'accord · Do3 = Do du milieu':'<i style="background:#2f5fc4"></i>main gauche (basse)<i style="background:var(--gold,#8fbfff)"></i>main droite'}</div></div>
+   ${mel?melBody(ML):accBody(html)}</div>`;
+  const q=s=>el.res.querySelector(s);
+  el.res.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{O.view=b.dataset.view;saveO();stopMel();paint()});
+  const pl=q('#anaPlayer');
+  if(pl){pl.playbackRate=O.speed;pl.preservesPitch=true;pl.addEventListener('play',loop);pl.addEventListener('seeked',()=>{lastSeg=-2;lastNote=-2;tick()});
+    q('#anaSpeed').value=String(O.speed);q('#anaSpeed').onchange=e=>{O.speed=+e.target.value;saveO();pl.playbackRate=O.speed;pl.preservesPitch=true};
+    q('#anaLA').onclick=()=>{LOOP.a=pl.currentTime;if(LOOP.b!=null&&LOOP.b<=LOOP.a)LOOP.b=null;keepPlay(paint)};
+    q('#anaLB').onclick=()=>{LOOP.b=pl.currentTime;if(LOOP.a==null)LOOP.a=Math.max(0,LOOP.b-8);if(LOOP.b<=LOOP.a)LOOP.b=null;else LOOP.on=true;keepPlay(paint)};
+    q('#anaLoop').onclick=()=>{LOOP.on=!LOOP.on;if(LOOP.on&&LOOP.a==null){LOOP.a=Math.max(0,pl.currentTime-4)}if(LOOP.on&&LOOP.b==null)LOOP.b=Math.min(F.dur,(LOOP.a||0)+8);keepPlay(paint)};
+    const lx=q('#anaLX');if(lx)lx.onclick=()=>{LOOP.a=LOOP.b=null;LOOP.on=false;keepPlay(paint)}}
+  if(mel)wireMel(q,pl,ML);else wireAcc(q,pl,key);
+  drawKb([]);lastSeg=-1;lastNote=-2;tick();placeStick();setTimeout(placeStick,300)}
+/* garde la position et la lecture quand on redessine (boucle A-B) */
+function keepPlay(fn){const pl=el.res.querySelector('#anaPlayer');const t=pl?pl.currentTime:0,playing=pl&&!pl.paused;fn();const p2=el.res.querySelector('#anaPlayer');
+  if(p2){const go=()=>{try{p2.currentTime=t}catch(e){}if(playing)p2.play().catch(()=>{})};if(p2.readyState>=1)go();else p2.addEventListener('loadedmetadata',go,{once:true})}}
+function accBody(html){return`<div class="ana-row">
      <label>Richesse <select id="anaRich"><option value="1">Simple</option><option value="2">Riche</option><option value="3">Gospel très riche</option></select></label>
      <label>Changements <select id="anaSw"><option value="0.9">Moins</option><option value="0.55">Normal</option><option value="0.3">Plus</option></select></label>
      <label>Noms <select id="anaMode"><option value="fr">Do Ré Mi</option><option value="en">C D E</option><option value="num">Chiffres 1 4 5</option></select></label>
      <label>Mesure <select id="anaBpb"><option value="4">4 temps</option><option value="3">3 temps</option><option value="2">2 temps</option><option value="6">6 temps</option><option value="8">4 temps, tempo lent (÷2)</option></select></label>
-     <label>Vitesse <select id="anaSpeed"><option value="1">100 %</option><option value="0.85">85 %</option><option value="0.7">70 %</option><option value="0.5">50 %</option></select></label>
      <label>Tonalité <select id="anaKey">${Array.from({length:24},(_,k)=>`<option value="${k}">${esc(keyName(k,O.mode==='en'))}</option>`).join('')}</select></label>
      <label><input type="checkbox" id="anaSnd"> Jouer l'accord au piano à chaque changement</label></div>
    <div class="ana-grid" id="anaGrid">${html}</div>
    <div class="ana-row"><button class="btn" id="anaToGrid">➜ Envoyer vers Grilles</button><button class="btn" id="anaCopy">📋 Copier la grille</button>
      <button class="btn" id="anaTrDn">Transposer −½</button><button class="btn" id="anaTrUp">Transposer +½</button>
-     <button class="btn" id="anaReset">Annuler mes corrections</button></div>
-   <div class="ana-note">Touchez un accord : la lecture va à cet endroit et vous l'entendez. Touchez-le encore pour le corriger. Les accords en vert sont vos corrections.</div></div>`;
-  const q=s=>el.res.querySelector(s);
-  q('#anaRich').value=String(O.rich);q('#anaSw').value=String(O.sw);q('#anaMode').value=O.mode;q('#anaBpb').value=String(O.bpb);q('#anaSpeed').value=String(O.speed);q('#anaKey').value=String(key);q('#anaSnd').checked=!!O.snd;
-  q('#anaRich').onchange=e=>{O.rich=+e.target.value;saveO();relabel();saveLib();paint()};
-  q('#anaSw').onchange=e=>{O.sw=+e.target.value;saveO();relabel();saveLib();paint()};
-  q('#anaMode').onchange=e=>{O.mode=e.target.value;saveO();paint()};
-  q('#anaBpb').onchange=e=>{O.bpb=+e.target.value;saveO();relabel();saveLib();paint()};
-  q('#anaKey').onchange=e=>{cur.keyFix=+e.target.value;cur.key=cur.keyFix;saveLib();paint()};
+     <button class="btn" id="anaReset">Annuler mes corrections</button><button class="btn" id="anaMidi">⬇ MIDI (accords + mélodie)</button></div>
+   <div class="ana-note">Touchez un accord : la lecture va à cet endroit et vous l'entendez. Touchez-le encore pour le corriger. Les accords en vert sont vos corrections.</div>`}
+function wireAcc(q,pl,key){
+  q('#anaRich').value=String(O.rich);q('#anaSw').value=String(O.sw);q('#anaMode').value=O.mode;q('#anaBpb').value=String(O.bpb);q('#anaKey').value=String(key);q('#anaSnd').checked=!!O.snd;
+  q('#anaRich').onchange=e=>{O.rich=+e.target.value;saveO();relabel();saveLib();keepPlay(paint)};
+  q('#anaSw').onchange=e=>{O.sw=+e.target.value;saveO();relabel();saveLib();keepPlay(paint)};
+  q('#anaMode').onchange=e=>{O.mode=e.target.value;saveO();keepPlay(paint)};
+  q('#anaBpb').onchange=e=>{O.bpb=+e.target.value;saveO();relabel();saveLib();keepPlay(paint)};
+  q('#anaKey').onchange=e=>{cur.keyFix=+e.target.value;cur.key=cur.keyFix;saveLib();keepPlay(paint)};
   q('#anaSnd').onchange=e=>{O.snd=e.target.checked;saveO()};
-  const pl=q('#anaPlayer');if(pl){pl.playbackRate=O.speed;pl.preservesPitch=true;pl.addEventListener('play',loop);
-    q('#anaSpeed').onchange=e=>{O.speed=+e.target.value;saveO();pl.playbackRate=O.speed}}else q('#anaSpeed').disabled=true;
   q('#anaGrid').onclick=e=>{const c=e.target.closest('.ana-c');if(!c)return;const si=+c.dataset.s,b=+c.dataset.b;const s=segsWithEdits()[si];
     if(c.classList.contains('ana-cur')&&lastTap===si){editSeg(si);return}lastTap=si;
     if(pl){pl.currentTime=beatTime(b)+0.01}hear(s);mark(si)};
   q('#anaToGrid').onclick=toGrilles;q('#anaCopy').onclick=()=>{const t=gridText();navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>P.toast&&P.toast('Grille copiée'),()=>prompt('Grille :',t))};
-  q("#anaTrDn").onclick=()=>transpose(-1);q("#anaTrUp").onclick=()=>transpose(1);
-  q('#anaReset').onclick=()=>{if(!Object.keys(cur.edits||{}).length)return;if(!confirm('Effacer vos corrections pour ce morceau ?'))return;cur.edits={};saveLib();paint()};
-  drawKb([]);lastSeg=-1;tick();placeStick();setTimeout(placeStick,300)}
+  q("#anaTrDn").onclick=()=>transpose(-1);q("#anaTrUp").onclick=()=>transpose(1);q('#anaMidi').onclick=exportMidi;
+  q('#anaReset').onclick=()=>{if(!Object.keys(cur.edits||{}).length)return;if(!confirm('Effacer vos corrections pour ce morceau ?'))return;cur.edits={};saveLib();paint()}}
+
+/* ---------- mode Mélodie / solo ---------- */
+const REG={aigu:[52,96,'Aigu : solo de guitare, voix, sax'],medium:[45,84,'Medium : voix d\'homme, guitare grave'],grave:[28,55,'Grave : ligne de basse'],tout:[40,96,'Tout']};
+function retrack(){if(!F||!F.mel)return null;const r=REG[O.reg]||REG.aigu;return trackMelody(F.mel,{lo:r[0],hi:r[1],minLen:O.mlen})}
+function packMel(n){return n?n.map(x=>[Math.round(x.t0*1000)/1000,Math.round(x.t1*1000)/1000,x.m,x.v]):null}
+function melNotes(){if(!cur||!cur.mel)return null;return cur.mel.map(([t0,t1,m,v])=>({t0,t1,m,v}))}
+function noteLabel(m,en){const k=cur?cur.key:-1;return nn(m,k,en)+(Math.floor(m/12)-2)}
+function melBody(ML){const canRe=!!(F&&F.mel);const r=REG[cur.mreg||O.reg]?cur.mreg||O.reg:'aigu';
+  let rows='';if(ML){const segs=segsWithEdits(),bpb=O.bpb,d0=downbeat(segs,bpb),bt=F.beats,B=bt.length;const barOf=t=>{let lo=0,hi=B-1,b=0;while(lo<=hi){const m=(lo+hi)>>1;if(bt[m]<=t+0.05){b=m;lo=m+1}else hi=m-1}return Math.floor((b-d0+bpb)/bpb)};
+    const bars=new Map();ML.forEach((n,i)=>{const k=barOf(n.t0);if(!bars.has(k))bars.set(k,[]);bars.get(k).push(i)});
+    rows=[...bars.entries()].map(([k,ids])=>`<div class="ana-mbar"><span class="ana-n">${k} · ${fmt(ML[ids[0]].t0)}</span>${ids.map(i=>`<span class="ana-mn" data-i="${i}">${esc(noteLabel(ML[i].m,O.mode==='en'))}</span>`).join('')}</div>`).join('')}
+  return`<div class="ana-row">
+     <label>Registre <select id="anaReg" ${canRe?'':'disabled'}>${Object.entries(REG).map(([k,v])=>`<option value="${k}">${esc(v[2])}</option>`).join('')}</select></label>
+     <label>Détail <select id="anaLen" ${canRe?'':'disabled'}><option value="0.16">Notes longues seulement</option><option value="0.1">Normal</option><option value="0.06">Toutes les notes rapides</option></select></label>
+     <label>Noms <select id="anaMode"><option value="fr">Do Ré Mi</option><option value="en">C D E</option></select></label>
+     <label><input type="checkbox" id="anaFollow"> Entendre chaque note au piano pendant la lecture</label></div>
+   ${canRe?'':'<div class="ana-note">Pour changer le registre ou le détail, rechargez le fichier du morceau.</div>'}
+   ${ML?`<div class="ana-mel" id="anaMel">${rows||'<div class="ana-note">Aucune note trouvée dans ce registre.</div>'}</div>
+   <div class="ana-row"><button class="btn" id="anaMPlay">▶ Rejouer les notes au piano</button><button class="btn" id="anaMStop">■ Arrêter</button>
+     <button class="btn" id="anaMidi">⬇ MIDI (mélodie + accords)</button><button class="btn" id="anaMCopy">📋 Copier les notes</button></div>
+   <div class="ana-note">La mélodie la plus forte est relevée : pendant un solo, c'est en général la guitare (ou la voix, le sax). Touchez une note pour l'entendre et aller à cet endroit. Ralentissez et faites une boucle A-B pour travailler un passage. C'est une aide : vérifiez à l'oreille.</div>`
+   :'<div class="ana-note">Ce morceau a été analysé avant l\'arrivée du mode Mélodie : rechargez le fichier pour relever les notes.</div>'}`}
+function wireMel(q,pl,ML){q('#anaMode').value=O.mode==='en'?'en':'fr';q('#anaMode').onchange=e=>{O.mode=e.target.value;saveO();keepPlay(paint)};
+  const rg=q('#anaReg'),ln=q('#anaLen');rg.value=cur.mreg||O.reg;ln.value=String(cur.mlen||O.mlen);q('#anaFollow').checked=!!O.mfollow;q('#anaFollow').onchange=e=>{O.mfollow=e.target.checked;saveO()};
+  const re=()=>{cur.mreg=O.reg=rg.value;cur.mlen=O.mlen=+ln.value;saveO();cur.mel=packMel(retrack());saveLib();keepPlay(paint)};rg.onchange=re;ln.onchange=re;
+  if(!ML)return;
+  q('#anaMel').onclick=e=>{const c=e.target.closest('.ana-mn');if(!c)return;const n=ML[+c.dataset.i];if(pl)pl.currentTime=Math.max(0,n.t0-0.02);hearNote(n.m);markNote(+c.dataset.i,ML)};
+  q('#anaMPlay').onclick=()=>playMel(ML);q('#anaMStop').onclick=stopMel;q('#anaMidi').onclick=exportMidi;
+  q('#anaMCopy').onclick=()=>{const t=melText(ML);navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>P.toast&&P.toast('Notes copiées'),()=>prompt('Notes :',t))};
+  const cv=q('#anaRoll');if(cv)cv.onclick=e=>{if(!pl)return;const r=cv.getBoundingClientRect();pl.currentTime=Math.max(0,rollT+(e.clientX-r.left)/r.width*ROLLW-ROLLW/3)};
+  drawRoll(pl?pl.currentTime:0,ML)}
+function melText(ML){const en=O.mode==='en';let out='['+cur.name+' — mélodie]\n',line=[],last=0;ML.forEach(n=>{if(n.t0-last>1.2&&line.length){out+=line.join(' ')+'\n';line=[]}line.push(noteLabel(n.m,en));last=n.t1});return out+line.join(' ')}
+function hearNote(m){if(!P)return;P.ensureAudio().then(()=>{P.play([m],{dur:.7,vel:90})}).catch(()=>{})}
+let melTimer=[],melHandle=null;
+function stopMel(){melTimer.forEach(clearTimeout);melTimer=[];if(melHandle&&melHandle.stop)try{melHandle.stop()}catch(e){}melHandle=null;P&&P.stopAll&&P.stopAll()}
+/* rejoue les notes trouvées (au piano de l'app), depuis l'endroit écouté ou la boucle A-B, à la vitesse choisie */
+function playMel(ML){stopMel();const pl=el.res.querySelector('#anaPlayer');if(pl)pl.pause();const sp=O.speed||1;
+  const from=LOOP.on&&LOOP.a!=null?LOOP.a:(pl?pl.currentTime:0),to=LOOP.on&&LOOP.b!=null?LOOP.b:from+60;
+  const list=ML.filter(n=>n.t0>=from-0.01&&n.t0<to);if(!list.length){P.toast&&P.toast('Pas de note à partir d\'ici');return}
+  P.ensureAudio().then(()=>{const t0=list[0].t0;list.forEach(n=>{const w=(n.t0-t0)/sp;melTimer.push(setTimeout(()=>{P.play([n.m],{dur:Math.max(.12,(n.t1-n.t0)/sp),vel:n.v});
+      const i=ML.indexOf(n);markNote(i,ML);drawRoll(n.t0,ML)},w*1000))})}).catch(()=>{})}
+let lastNote=-2,rollT=0;const ROLLW=6;
+function markNote(i,ML){el.res.querySelectorAll('.ana-mn.ana-cur').forEach(c=>c.classList.remove('ana-cur'));const c=el.res.querySelector(`.ana-mn[data-i="${i}"]`);if(c)c.classList.add('ana-cur');
+  const big=el.res.querySelector('#anaBig'),nx=el.res.querySelector('#anaNext');const n=ML[i];if(!big)return;const en=O.mode==='en';
+  big.textContent=n?noteLabel(n.m,en):'—';const nn2=ML.slice(i+1,i+4);nx.textContent=nn2.length?'puis '+nn2.map(x=>noteLabel(x.m,en)).join(' '):'';
+  /* clavier : la note + la basse de l'accord du moment */
+  const segs=segsWithEdits();let bass=[];if(n){const bt=F.beats;let b=0;while(b<bt.length-1&&bt[b+1]<=n.t0)b++;const s=segs.find(x=>b>=x.b0&&b<x.b1);if(s&&!s.nc){bass=[voicing(s).lh[0]]}}
+  drawKb(n?[n.m]:[],bass,n&&n.m>84?48:36,n&&n.m>84?96:84);return c}
+function drawRoll(t,ML){const cv=el.res&&el.res.querySelector('#anaRoll');if(!cv||!ML)return;rollT=t;const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const a=t-ROLLW/3,b=t+ROLLW*2/3;const vis=ML.filter(n=>n.t1>a&&n.t0<b);let lo=60,hi=72;if(vis.length){lo=Math.min(...vis.map(n=>n.m))-2;hi=Math.max(...vis.map(n=>n.m))+2}if(hi-lo<12){const c=(hi+lo)/2;lo=c-6;hi=c+6}
+  const y=m=>H-6-(m-lo)/(hi-lo)*(H-22),x=tt=>(tt-a)/ROLLW*W;const cs=getComputedStyle(root);const gold=cs.getPropertyValue('--gold').trim()||'#8fbfff';
+  g.fillStyle='rgba(255,255,255,.05)';for(let m=Math.ceil(lo);m<=hi;m++){if([1,3,6,8,10].includes(m%12))g.fillRect(0,y(m)-(H-8)/(hi-lo)/2,W,(H-8)/(hi-lo))}
+  if(LOOP.on&&LOOP.a!=null&&LOOP.b!=null){g.fillStyle='rgba(143,191,255,.10)';g.fillRect(x(LOOP.a),0,x(LOOP.b)-x(LOOP.a),H)}
+  const rh=Math.max(5,Math.min(9,(H-22)/(hi-lo)*.8));g.font='600 12px system-ui,sans-serif';g.textBaseline='middle';
+  vis.forEach(n=>{const on=t>=n.t0&&t<n.t1;g.fillStyle=on?gold:'rgba(220,230,255,.55)';const x0=x(n.t0),w=Math.max(3,x(n.t1)-x0);g.fillRect(x0,y(n.m)-rh/2,w,rh);
+    if(w>14){g.fillStyle=on?gold:'rgba(235,240,255,.9)';g.fillText(noteLabel(n.m,O.mode==='en'),x0,y(n.m)-rh/2-7)}});
+  g.fillStyle='#fff';g.fillRect(x(t)-1,0,2,H)}
 let lastTap=-1,lastSeg=-1;
 function keyAt(b){let k=cur.key;(cur.mods||[]).forEach(m=>{if(b>=m.b)k=m.key});if(cur.keyFix!=null&&!(cur.mods||[]).length)k=cur.keyFix;return k}
 function fmt(t){t=Math.max(0,t);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function hear(s){if(!s||s.nc||!P)return;const v=voicing(s);P.ensureAudio().then(()=>{P.stopAll&&P.stopAll();P.play(v.all,{dur:1.6,vel:80})}).catch(()=>{})}
-function drawKb(notes,lh){const k=el.res.querySelector('#anaKb');if(!k)return;const lo=36,hi=84;
+function drawKb(notes,lh,lo,hi){const k=el.res.querySelector('#anaKb');if(!k)return;lo=lo||36;hi=hi||84;
   let W=0;for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(m%12))W++;const w=100/W;let x=0,html='';
   for(let m=lo;m<=hi;m++){const blk=[1,3,6,8,10].includes(m%12);const on=notes.includes(m),l=lh&&lh.includes(m);
     if(blk)html+=`<span class="k${on?' on':''}${l?' lh':''}" style="left:${(x-0.32)*w}%;width:${0.64*w}%"></span>`;
@@ -450,7 +582,14 @@ function mark(si){const segs=segsWithEdits();el.res.querySelectorAll('.ana-c.ana
   const big=el.res.querySelector('#anaBig'),nx=el.res.querySelector('#anaNext');if(!big)return;
   big.innerHTML=s?chordHTML(s,keyAt(s.b0),O.mode):'—';const n=segs[si+1];nx.textContent=n?'puis '+chordName(n,keyAt(n.b0),O.mode):'';
   if(s&&!s.nc){const v=voicing(s);drawKb(v.all,v.lh)}else drawKb([])}
-function tick(){const pl=el.res&&el.res.querySelector('#anaPlayer');if(!pl||!cur)return;const t=pl.currentTime;const bt=F.beats;
+function tick(){const pl=el.res&&el.res.querySelector('#anaPlayer');if(!pl||!cur)return;let t=pl.currentTime;
+  /* boucle A-B */
+  if(LOOP.on&&LOOP.a!=null&&LOOP.b!=null&&!pl.paused&&(t>=LOOP.b||t<LOOP.a-0.3)){pl.currentTime=LOOP.a;t=LOOP.a}
+  if(O.view==='mel'){const ML=melNotes();if(!ML)return;drawRoll(t,ML);let i=-1;for(let k=0;k<ML.length;k++){if(ML[k].t0<=t+0.02){if(t<ML[k].t1+0.15)i=k}else break}
+    if(i!==lastNote){lastNote=i;const c=markNote(i,ML);if(i>=0&&!pl.paused&&O.mfollow)hearNote(ML[i].m);
+      if(c&&!pl.paused){const st=el.res.querySelector('#anaStick'),sb=st?st.getBoundingClientRect().bottom:0;const r=c.getBoundingClientRect();if(r.top<sb+8||r.bottom>innerHeight-40)c.scrollIntoView({block:'center',behavior:'smooth'})}}
+    return}
+  const bt=F.beats;
   let b=0,lo=0,hi=bt.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(bt[m]<=t+0.03){b=m;lo=m+1}else hi=m-1}
   const segs=segsWithEdits();const si=segs.findIndex(s=>b>=s.b0&&b<s.b1);
   if(si!==lastSeg){lastSeg=si;mark(si);if(!pl.paused&&O.snd)hear(segs[si]);
@@ -487,6 +626,18 @@ function gridText(mode){mode=mode||(O.mode==='num'?'fr':O.mode);const segs=segsW
   /* lignes de 4 mesures ; « % » quand une mesure répète la précédente */
   const lines=[];for(let i=0;i<bars.length;i+=4){const l=bars.slice(i,i+4).map((b,j)=>(j>0||i>0)&&b===bars[i+j-1]&&!b.includes(' ')?'%':b);lines.push('| '+l.join(' | ')+' |')}
   return'['+cur.name+']\n'+lines.join('\n')}
+/* fichier MIDI : piste 1 mélodie, piste 2 accords (voicing piano), au tempo trouvé */
+function exportMidi(){const bpm=O.bpb===8?F.bpm/2:F.bpm,PPQ=480,tk=t=>Math.max(0,Math.round(t*bpm/60*PPQ));
+  const vlq=n=>{const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b};const str=t=>Array.from(new TextEncoder().encode(t));
+  const track=(name,ev)=>{ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let last=0;const d=[0,255,3,...vlq(str(name).length),...str(name)];
+    ev.forEach(([t,kind,ch,n,v])=>{d.push(...vlq(t-last),(kind?0x90:0x80)|ch,n,kind?v:0);last=t});d.push(0,255,47,0);return[77,84,114,107,(d.length>>>24)&255,(d.length>>16)&255,(d.length>>8)&255,d.length&255,...d]};
+  const us=Math.round(60e6/bpm);const t0=[0,255,81,3,(us>>16)&255,(us>>8)&255,us&255,0,255,47,0];
+  const tempo=[77,84,114,107,0,0,0,t0.length,...t0];
+  const ML=melNotes()||[];const mel=[];ML.forEach(n=>{mel.push([tk(n.t0),1,0,n.m,n.v],[tk(n.t1),0,0,n.m,0])});
+  const ch=[];segsWithEdits().forEach(s=>{if(s.nc)return;const a=tk(beatTime(s.b0)),b=tk(beatTime(s.b1))-1;voicing(s).all.forEach(m=>ch.push([a,1,1,m,70],[b,0,1,m,0]))});
+  const tracks=[tempo,track('Melodie',mel),track('Accords',ch)];const head=[77,84,104,100,0,0,0,6,0,1,0,tracks.length,(PPQ>>8)&255,PPQ&255];
+  const blob=new Blob([new Uint8Array(head.concat(...tracks))],{type:'audio/midi'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(cur.name||'morceau').replace(/[\\/:*?"<>|]/g,'_')+'.mid';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);P.toast&&P.toast('Fichier MIDI enregistré')}
 function toGrilles(){const g={titre:cur.name,ton:cur.key,mem:'',texte:gridText()};
   if(P.grilles&&P.grilles.add){P.grilles.add(g);P.show&&P.show('grilles');P.toast&&P.toast('Grille ajoutée dans l\'onglet Grilles')}
   else{try{const k='pds.grilles.v1';const G=JSON.parse(localStorage.getItem(k))||[];G.push(Object.assign({id:uid()},g));localStorage.setItem(k,JSON.stringify(G));P.toast&&P.toast('Grille ajoutée : rouvrez l\'application pour la voir dans Grilles')}catch(e){}}}
@@ -495,9 +646,9 @@ function paintLib(){if(!LIB.length){el.lib.innerHTML='';return}
   el.lib.innerHTML=`<h3 style="margin:6px 0">Morceaux déjà analysés</h3><div class="ana-lib">${LIB.map((s,i)=>`<div><button class="btn ana-open" data-i="${i}">${esc(s.name)} · ${esc(keyName(s.key,O.mode==='en'))}${cur&&cur.id===s.id?' ◀':''}</button><button class="btn" data-del="${i}" title="Retirer">✕</button></div>`).join('')}</div>
    <div class="ana-note">Le son n'est pas gardé (seulement les accords) : rechargez le fichier pour réécouter.</div>`;
   el.lib.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del!=null){const i=+b.dataset.del;if(!confirm('Retirer « '+LIB[i].name+' » ?'))return;if(cur&&LIB[i].id===cur.id){cur=null;F=null;paint()}LIB.splice(i,1);saveLib();paintLib();return}
-    const s=LIB[+b.dataset.i];if(cur&&s.id===cur.id)return;stopPlay();if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}cur=s;F=unpack(s.data);if(!cur.segs||cur.rich!==O.rich)relabel();paint();paintLib();el.res.scrollIntoView({behavior:'smooth'})}}
+    const s=LIB[+b.dataset.i];if(cur&&s.id===cur.id)return;stopPlay();if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}LOOP={a:null,b:null,on:false};cur=s;F=unpack(s.data);if(!cur.segs||cur.rich!==O.rich)relabel();paint();paintLib();el.res.scrollIntoView({behavior:'smooth'})}}
 
 /* accès pour les tests (navigateur sans interface) */
-window.PDSAnalyse={ENGINE,label,chordName,parseName,voicing,gridText:()=>cur&&gridText(),analyzeFile,get cur(){return cur},get F(){return F}};
-if(window.PDS&&PDS.register)PDS.register({id:'analyse',titre:'Analyse',icone:'🎧',init,show(){setTimeout(placeStick,50)},hide(){stopPlay()}});
+window.PDSAnalyse={ENGINE,label,trackMelody,chordName,parseName,voicing,gridText:()=>cur&&gridText(),analyzeFile,get cur(){return cur},get F(){return F}};
+if(window.PDS&&PDS.register)PDS.register({id:'analyse',titre:'Analyse',icone:'🎧',init,show(){setTimeout(placeStick,50)},hide(){stopPlay();stopMel()}});
 })();
