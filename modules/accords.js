@@ -152,7 +152,7 @@ function build(lesson,ki){const K=KEYS[ki];
     const notes=raw[i].l.map(n=>mk(n,'g')).concat(raw[i].r.map(n=>mk(n,'d')));
     let name=nm(root.L,root.a)+frSuf(p.suf);if(p.bass){const b=spellT(p.bass.L,p.bass.a,K[1],K[2]);name+='/'+nm(b.L,b.a)}
     const run=c[3]==='run';if(run){let j=0;notes.forEach(n=>{if(n.h==='d')n.deg=String(++j)})}
-    return{name,deg:run?'run':c[2],notes,midis:notes.map(n=>n.midi),run}})}
+    return{name,root,suf:p.suf,deg:run?'run':c[2],notes,midis:notes.map(n=>n.midi),run}})}
 function keyName(ki){const k=KEYS[ki][0];const p=parseName(k);return nm(p.L,p.a)}
 
 /* ---------- progrès ---------- */
@@ -227,11 +227,20 @@ const css=`
 
 /* ---------- interface ---------- */
 let P,root,view='home',L=null,ki=st.get('key',0),chords=[],cur=0,son=st.get('son','piano'),bpm=st.get('bpm',72),strict=st.get('strict',false),mode=st.get('mode','guide');
+let gam=null;// panneau « Gammes pour improviser » (modules/gammes.js)
 let playing=null,training=false,t0=0,errs=0,attemptBad=false,done=[],advT=0,blind=false,challenge=null,lastLesson=st.get('last',null);
 const down=new Set(),picked=new Set();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const h=(tag,attrs,html)=>{const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='on')for(const ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else e.setAttribute(k,attrs[k])}if(html!=null)e.innerHTML=html;return e};
 const pcName=pc=>{const s=spellT(0,0,0,pc);return nm(s.L,s.a)};
+
+function stopGam(){if(gam)gam.stop()}
+const gamOpts=()=>({P,fr:()=>fr,son:()=>son,bpm:()=>bpm,stopOther:stopPlay,onChord:i=>{cur=i;paint()},onPlay:()=>paint()});
+function setGam(){const p=parseName(KEYS[ki][0]);
+  gam.set(chords.map(c=>{const v=(c.run&&chords.find(d=>!d.run&&d.name===c.name)||c).midis;// un run : on prend le vrai accord, pas les notes de la cascade
+    return{L:c.root.L,a:c.root.a,suf:c.suf,name:c.name,pcs:[...new Set(v.map(m=>m%12))],voicing:v}}),{L:p.L,a:p.a},cur)}
+function renderGammes(){view='gammes';stopPlay();stopGam();training=false;challenge=null;root.innerHTML='';
+  gam=PDSGammes.page(root,Object.assign(gamOpts(),{onChord:null,onPlay:null,back:renderHome,get:st.get,set:st.set,setBpm:v=>{bpm=v;st.set('bpm',v)}}))}
 
 function stopPlay(){if(playing){playing.forEach(x=>x.stop&&x.stop());clearTimeout(playing.t);playing=null}const b=root.querySelector('#accListen');if(b)b.textContent='▶ Écouter la progression'}
 async function audio(){await P.ensureAudio(son==='rhodes'?'rhodes':undefined)}
@@ -242,7 +251,7 @@ async function playChord(c,o={}){await audio();const roll=o.roll==null?(c.run?ru
   const g=c.notes.filter(n=>n.h==='g').map(n=>n.midi),d=c.notes.filter(n=>n.h==='d').map(n=>n.midi);
   const a=P.play(g,{vel:o.vel||82,dur:o.dur||1.8,son,when:o.when||0});const b=d.map((m,i)=>P.play([m],{vel:(o.vel||82)-6,dur:o.dur||1.8,son,when:(o.when||0)+roll*(i+1)}));return[a].concat(b)}
 
-function renderHome(){view='home';stopPlay();training=false;challenge=null;
+function renderHome(){view='home';stopPlay();stopGam();gam=null;training=false;challenge=null;
   const total=LESSONS.length*12;let got=0;LESSONS.forEach(l=>got+=mastered(l.id));
   const next=LESSONS.find(l=>mastered(l.id)<12)||LESSONS[0];
   root.innerHTML='';const w=h('div',{class:'acc-wrap'});root.appendChild(w);
@@ -255,6 +264,8 @@ function renderHome(){view='home';stopPlay();training=false;challenge=null;
    c.innerHTML='<div><h3>🔥 Défi du jour</h3><p>« '+esc(d.l.t)+' » en '+esc(keyName(d.ki))+', de mémoire et sans faute.'+(sk?' Série : <b>'+sk+' jour'+(sk>1?'s':'')+'</b> d\'affilée.':'')+'</p>'+(doneToday?'<p class="ok">✓ Réussi aujourd\'hui. Revenez demain pour un nouveau défi !</p>':'')+'</div>';
    c.appendChild(h('button',{class:'btn'+(doneToday?'':' big'),style:'width:auto;padding:0 22px',on:{click:()=>openLesson(d.l,d.ki)}},doneToday?'Le refaire':'Relever le défi'));
    w.appendChild(c)}
+  if(window.PDSGammes){const c=h('section',{class:'card acc-daily'},'<div><h3>🎶 Gammes pour improviser</h3><p>Choisissez ou jouez un accord : les gammes à jouer dessus, et un fond pour vous entraîner. Elles sont aussi dans chaque leçon.</p></div>');
+   c.appendChild(h('button',{class:'btn',on:{click:renderGammes}},'Ouvrir les gammes'));w.appendChild(c)}
   const act=h('div',{class:'acc-row'});
   act.appendChild(h('button',{class:'btn big',style:'width:auto;padding:0 22px',on:{click:()=>openLesson(next)}},(got?'Continuer : ':'Commencer : ')+esc(next.t)));
   act.appendChild(h('button',{class:'btn',on:{click:startChallenge}},'⚡ Défi éclair'));
@@ -273,7 +284,7 @@ function openLesson(l,dailyKey){L=l;lastLesson=l.id;st.set('last',l.id);challeng
   if(dailyOn){ki=dailyKey;mode='memoire'}else mode=st.get('mode','guide');render();
   if(dailyOn)P.toast('Défi du jour : écoutez et regardez la progression, puis « Commencer l\'exercice » en mode « De mémoire ».')}
 
-function render(){stopPlay();chords=build(L,ki);root.innerHTML='';const w=h('div',{class:'acc-wrap'});root.appendChild(w);
+function render(){stopPlay();stopGam();gam=null;chords=build(L,ki);root.innerHTML='';const w=h('div',{class:'acc-wrap'});root.appendChild(w);
   const top=h('div',{class:'acc-top'});
   top.appendChild(h('button',{class:'btn',on:{click:renderHome}},'◀ Toutes les leçons'));
   top.appendChild(h('h2',null,esc(L.t)));
@@ -302,6 +313,7 @@ function render(){stopPlay();chords=build(L,ki);root.innerHTML='';const w=h('div
   cs.appendChild(h('div',{class:'acc-legend'},'<span style="--c:#4f8fd6">Main gauche</span><span style="--c:var(--gold)">Main droite</span><span style="--c:var(--ok)">Vos notes justes</span><span style="--c:var(--felt2)">Notes fausses</span>'));
   cs.appendChild(h('p',{class:'acc-note',id:'accNotes',style:'margin-top:8px'}));
   w.appendChild(cs);
+  if(window.PDSGammes){gam=PDSGammes.panel(gamOpts());setGam();w.appendChild(gam.el)}
   // entraînement
   const tc=h('section',{class:'card acc-train'});tc.innerHTML='<h2 style="margin:0">S\'entraîner</h2>';
   const mrow=h('div',{class:'acc-ctrl'});
@@ -337,7 +349,8 @@ function buildKb(){const kb=root.querySelector('#accKb');if(!kb)return;
     const c=chords[cur];if(training&&c&&c.run){P.play([m],{vel:80,dur:0.6,son});runNote(m);return}
     if(picked.has(m)){picked.delete(m)}else{picked.add(m);P.play([m],{vel:80,dur:0.9,son})}evaluate();paint()}}
 function paint(){const kb=root.querySelector('#accKb');if(!kb)return;const c=chords[cur];
-  const show=c&&!blind&&(!training||mode==='guide');const played=new Set([...down,...picked]);
+  const show=c&&!blind&&(!training||mode==='guide');const played=new Set(gam&&gam.playing()?[]:[...down,...picked]);// pendant l'improvisation, ce clavier montre seulement l'accord
+  if(gam&&chords.length){gam.lock(training&&mode==='memoire');gam.select(cur)}
   const tgt=c?evalSets(c):null;
   kb.querySelectorAll('[data-m]').forEach(k=>{const m=+k.dataset.m;k.innerHTML=k.classList.contains('acc-w')&&m%12===0?'<span class="c">'+(fr?'Do':'C')+(m/12-1)+'</span>':'';
     k.classList.toggle('on',played.has(m)&&tgt&&tgt.okNote(m));k.classList.toggle('bad',played.has(m)&&tgt&&!tgt.okNote(m))});
@@ -377,7 +390,7 @@ function ask(){const c=chords[cur];const a=root.querySelector('#accAsk');runIdx=
   a.innerHTML=c.run?'Jouez le run sur '+esc(c.name)+'<small>Étape '+(cur+1)+' sur '+chords.length+' · les notes de la main droite une par une, dans l\'ordre · tonalité de '+esc(keyName(ki))+'</small>'
    :'Jouez : '+esc(c.name)+'<small>Accord '+(cur+1)+' sur '+chords.length+' · degré '+esc(c.deg)+' · tonalité de '+esc(keyName(ki))+'</small>';
   const fb=root.querySelector('#accFb');fb.textContent='';fb.className='acc-fb';paint()}
-function startTrain(){training=true;cur=0;errs=0;done=[];picked.clear();attemptBad=false;blind=false;t0=performance.now();stopPlay();
+function startTrain(){training=true;cur=0;errs=0;done=[];picked.clear();attemptBad=false;blind=false;t0=performance.now();stopPlay();stopGam();
   root.querySelector('#accStart').textContent='Recommencer';audio();ask()}
 function finish(){training=false;const secs=(performance.now()-t0)/1000;const a=root.querySelector('#accAsk');const fb=root.querySelector('#accFb');
   const perfect=errs===0&&mode==='memoire';if(perfect)markKey(L.id,ki,secs);
@@ -396,7 +409,7 @@ function hint(){if(!training){if(chords[cur])playChord(chords[cur]);return}blind
   const k=root.querySelector('#accKb');c.notes.forEach(n=>{const e=k.querySelector('[data-m="'+n.midi+'"]');if(e)e.appendChild(h('span',{class:'acc-dot '+n.h},esc(n.deg)))});playChord(c)}
 
 /* écouter la progression */
-async function listen(){if(playing){stopPlay();return}await audio();const beat=60/bpm,len=2*beat;const all=[];
+async function listen(){stopGam();if(playing){stopPlay();return}await audio();const beat=60/bpm,len=2*beat;const all=[];
   const at=[];let t=0;chords.forEach((c,i)=>{const d=stepLen(c,len);at.push(t);playChord(c,{when:t,dur:d*0.98}).then(a=>all.push(...a));t+=d});at.push(t);
   playing=all;root.querySelector('#accListen').textContent='■ Arrêter';
   let i=0;const step=()=>{if(!playing)return;if(i>=chords.length){stopPlay();return}if(!training){cur=i;paint()}i++;playing.t=setTimeout(step,(at[i]-at[i-1])*1000)};step()}
@@ -405,7 +418,7 @@ async function listen(){if(playing){stopPlay();return}await audio();const beat=6
 function startChallenge(){const pool=LESSONS.filter(l=>mastered(l.id)>0);const src=pool.length?pool:LEVELS[0].lessons.concat(LEVELS[1].lessons);
   challenge={src,n:0,score:0,total:10,t0:performance.now()};L={t:'Défi éclair',x:'Dix accords au hasard, pris dans les leçons que vous avez commencées, dans des tonalités au hasard. Jouez-les de mémoire (n\'importe quel voicing, mais la bonne basse).',tip:'Les points : un par accord trouvé du premier coup.',ch:[['C','C3|C4 E4 G4','I']]};
   view='lesson';strict=false;mode='memoire';renderChallenge()}
-function renderChallenge(){stopPlay();root.innerHTML='';const w=h('div',{class:'acc-wrap'});root.appendChild(w);
+function renderChallenge(){stopPlay();stopGam();gam=null;root.innerHTML='';const w=h('div',{class:'acc-wrap'});root.appendChild(w);
   const top=h('div',{class:'acc-top'});top.appendChild(h('button',{class:'btn',on:{click:()=>{challenge=null;strict=st.get('strict',false);mode=st.get('mode','guide');renderHome()}}},'◀ Toutes les leçons'));top.appendChild(h('h2',null,'⚡ Défi éclair'));top.appendChild(h('span'));w.appendChild(top);
   w.appendChild(h('section',{class:'card'},'<p class="acc-x">'+esc(L.x)+'</p>'));
   const tc=h('section',{class:'card acc-train'});
@@ -424,11 +437,11 @@ function nextChallenge(first){if(!challenge)return;if(!first&&challenge.miss){ch
   root.querySelector('#accFb').textContent='';buildKb();paint()}
 
 /* notes jouées (PSR, clavier de l'ordinateur, grand clavier) */
-function onNote(t,n){if(t==='on')down.add(n);else down.delete(n);if(view==='home'||root.offsetParent===null)return;
+function onNote(t,n){if(t==='on')down.add(n);else down.delete(n);if(view==='home'||view==='gammes'||root.offsetParent===null)return;
   const c=chords[cur];if(training&&c&&c.run){if(t==='on')runNote(n);return}evaluate()}
 
 PDS.register({id:'accords',titre:'Accords',icone:'🎓',
   init(el,api){P=api;root=el;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);P.onNote(onNote);renderHome()},
   show(){if(view==='home')renderHome()},
-  hide(){stopPlay();down.clear()}});
+  hide(){stopPlay();stopGam();down.clear()}});
 })();
