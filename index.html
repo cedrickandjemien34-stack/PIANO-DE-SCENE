@@ -152,7 +152,7 @@ footer a{color:var(--dim)}
 @media(max-width:620px){#stage .bot{grid-template-columns:1fr 1fr}#stage .bot #stPad{grid-column:1/-1;order:-1}}
 #learnList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px}
 
-@media(max-width:620px){.keygrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dronehead{grid-template-columns:minmax(0,1fr)}.dronehead .btn{width:100%}.memnav .btn{min-height:56px;min-width:52px}.panel,.parts{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.w .c{display:none}.fallboard span{display:none}}
+@media(max-width:620px){.keygrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dronehead{grid-template-columns:minmax(0,1fr)}.dronehead .btn{width:100%}.memnav .btn{min-height:56px;min-width:52px}.panel,.parts{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.w .c{display:none}.fallboard #layersTxt{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* onglets : Jouer + modules (Accords, Oreille, Planning) */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
@@ -161,6 +161,73 @@ footer a{color:var(--dim)}
 .tabs button[aria-selected="true"]{color:#1a1408;background:var(--gold);border-color:var(--gold)}
 .tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pds-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#26221f;color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:12px 18px;z-index:50;max-width:calc(100% - 32px);box-shadow:0 8px 30px #0008}
+/* ===== rangement 2026-12 : barre du haut fixe, écran de jeu, familles de sons, sous-onglets ===== */
+.wrap{padding-block:10px 28px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:8px}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.topbar .status{gap:6px}
+.topbar .pill{padding:5px 12px;font-size:14px;min-height:0}
+.sticky{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 10px;margin-bottom:12px;box-shadow:0 10px 14px -10px #000c}
+.sticky .tabs{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.sticky .tabs button{min-height:42px;padding:0 14px;white-space:nowrap;flex:none}
+.ecran{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;margin-top:8px}
+body[data-tab]:not([data-tab=jouer]) .ecran{display:none}
+.ecran>div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:6px 10px;min-height:84px}
+.ecran small{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);line-height:1.3}
+.ec-mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center}
+.ec-mem .btn{min-width:44px;padding:0;font-size:18px}
+.ec-t{text-align:center;cursor:pointer;min-width:0}
+.ec-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.ec-chord{border:2px solid var(--gold)!important;background:linear-gradient(#211d14,#17140f)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ec-chord small{color:var(--gold)}
+.ec-chord .grl-fb{flex:none;flex-direction:row;align-items:baseline;gap:12px;min-height:0}
+.ec-chord .grl-fbc{font-size:clamp(34px,4.4vw,58px);line-height:1.05}
+.ec-chord .grl-fbc:empty::before{content:'Jouez un accord';font-size:18px;font-weight:400;color:#7d7568}
+.ec-chord .grl-fbd{font-size:18px;font-weight:600}
+.ec-snd{display:flex;flex-direction:column;justify-content:center}
+.ec-snd b{font-size:17px;line-height:1.2;color:var(--felt2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ec-snd span{font-size:13px;color:var(--dim)}
+.ec-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.ec-tools .btn{min-height:42px;padding:0 12px;font-size:15px}
+.ec-tr{display:flex;flex-direction:column;align-items:center}
+.ec-tr .stepper{gap:4px}.ec-tr .btn{min-width:40px;padding:0}
+.ec-tr output{min-width:30px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.ec-tr output.on{color:var(--gold)}
+.ec-stop{border-color:#7a2a2f!important}
+.case{padding:10px 12px 12px}.fallboard{padding-bottom:8px}
+.kb{height:clamp(90px,10.5vw,150px)}
+.pedals{margin-top:10px}.pedal i{height:16px}
+.sons{margin-bottom:12px;padding:12px}
+.famgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.famgrid .snd{min-height:50px;padding:6px 10px}
+.fams{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.fam{font:inherit;color:var(--ink);background:#0f0e0d;border:1px solid var(--edge);border-radius:12px;min-height:76px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.15}
+.fam .ic{font-size:24px;line-height:1}
+.fam .fn{font-size:14px;font-weight:600}
+.fam .fs{font-size:11px;color:var(--felt2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
+.fam:hover{background:#1f1c19}
+.fam.has{border-color:var(--felt)}
+.fam[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1a1408}
+.fam[aria-selected=true] .fs{color:#7d1219}
+.fam:focus-visible,.subtabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
+.subtabs button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer}
+.subtabs button:hover{background:#221f1c}
+.subtabs button[aria-selected=true]{background:var(--felt);border-color:var(--felt)}
+.subpane>.card,.subpane>.panel{margin-top:0}
+@media(max-width:1100px){.fams{grid-template-columns:repeat(5,minmax(0,1fr))}.ecran{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}.ec-tools{grid-column:1/-1;min-height:0!important;padding:6px!important}}
+@media(max-width:700px){.brand{font-size:17px}.topbar .pill{font-size:12px;padding:4px 9px}
+ .ecran{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ec-chord{grid-column:1/-1;order:-1;min-height:70px!important}
+ .ecran>div{min-height:0}.ec-snd{display:none!important}.ec-mem{grid-column:1/-1}
+ .ec-t b{-webkit-line-clamp:1}.ec-tools .btn{padding:0 9px;font-size:14px}
+ .fams{gap:4px}.fam{min-height:62px;border-radius:10px;padding:4px 2px}.fam .ic{font-size:20px}.fam .fn{font-size:11px}.fam .fs{display:none}
+ .subtabs{display:grid;grid-template-columns:1fr 1fr}.subtabs button{font-size:14px;padding:4px 8px;line-height:1.2}
+ .sticky .tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+.fbr{display:flex;align-items:center;gap:12px}
+.kbtog{font:inherit;font-size:13px;font-weight:600;color:var(--dim);background:transparent;border:1px solid var(--edge);border-radius:8px;min-height:32px;padding:0 10px;cursor:pointer}
+.kbtog:hover{color:var(--ink)}
+.case.small .kb{height:56px}.case.small .pedals,.case.small .w .c{display:none}
+@media(max-width:700px){.fallboard span#layersTxt{display:none}.ec-chord{min-height:64px!important;padding:4px 8px!important}.ec-chord .grl-fbc{font-size:36px}
+ .famgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ec-tr small{display:none}.ec-mem{padding:4px 6px!important}.ec-tools{padding:4px!important}.ec-mem .btn,.ec-tools .btn{min-height:40px}}
+@media(max-height:560px){.sticky{position:static}}
 </style>
 </head>
 <body>
@@ -180,19 +247,37 @@ footer a{color:var(--dim)}
   <div class="bot"><button class="btn" id="stPrev">◀ Précédent</button><button class="btn" id="stPad">Nappe</button><button class="btn" id="stNextB">Suivant ▶</button></div>
 </div>
 <div class="wrap">
-  <header>
-    <h1>Piano de scène<small>Jouez depuis votre Yamaha PSR-SX600 branché en USB</small></h1>
+  <header class="topbar">
+    <div class="brand"><span aria-hidden="true">🎹</span> Piano de scène</div>
     <div class="status">
       <div class="pill"><span class="dot" id="midiDot"></span><span id="midiTxt">Clavier : recherche…</span></div>
       <div class="pill"><span class="dot" id="audioDot"></span><span id="audioTxt">Son : éteint</span></div>
       <div class="pill"><span id="latTxt">Délai : –</span></div>
     </div>
   </header>
+  <div class="sticky" id="topSticky">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+  <div class="ecran" id="ecran" aria-label="Écran de jeu">
+    <div class="ec-mem"><button class="btn" id="ecPrev" aria-label="Chant précédent">◀</button><div class="ec-t"><small>Chant</small><b id="ecMem">Aucune mémoire</b></div><button class="btn" id="ecNext" aria-label="Chant suivant">▶</button></div>
+    <div class="ec-chord" id="ecChordBox"><small>Accord joué</small></div>
+    <div class="ec-snd"><small>Son</small><b id="ecSnd"></b><span id="ecSndL"></span></div>
+    <div class="ec-tools">
+      <div class="ec-tr"><small>Transpo</small><div class="stepper"><button class="btn" id="ecTrDown" aria-label="Baisser d'un demi-ton">−</button><output id="ecTr">0</output><button class="btn" id="ecTrUp" aria-label="Monter d'un demi-ton">+</button></div></div>
+      <button class="btn" id="ecPad" aria-pressed="false" title="Lancer ou arrêter la nappe de fond">Nappe</button>
+      <button class="btn" id="ecStage" title="Mode scène plein écran">Scène</button>
+      <button class="btn ec-stop" id="ecStop" title="Arrêter toutes les notes et la nappe">■ Stop</button>
+    </div>
+  </div>
+  </div>
   <div id="mod-jouer" class="modpane">
 
+  <section class="card sons" aria-label="Sons">
+    <div class="fams" id="fams" role="tablist" aria-label="Familles de sons"></div>
+    <div id="soundGrid"></div>
+  </section>
+
   <div class="case">
-    <div class="fallboard"><b id="soundTxt">PIANO À QUEUE</b><span id="layersTxt">Couches de toucher : 0 sur 4</span></div>
+    <div class="fallboard"><b id="soundTxt">PIANO À QUEUE</b><span class="fbr"><span id="layersTxt">Couches de toucher : 0 sur 4</span><button type="button" class="kbtog" id="kbTog" aria-pressed="false">Réduire le clavier</button></span></div>
     <div class="kb" id="kb"></div>
     <div class="pedals">
       <div class="pedal" id="pedSoft"><i></i>Douce</div>
@@ -203,6 +288,9 @@ footer a{color:var(--dim)}
 
   <div class="msg" id="msg" hidden></div>
 
+
+  <nav class="subtabs" id="subtabs" role="tablist" aria-label="Réglages"></nav>
+  <div class="subpane" id="sp-memoires" data-p="memoires" role="tabpanel" hidden>
   <section class="card mem" aria-label="Mémoires de scène">
     <h2>Mémoires de scène</h2>
     <div class="memnav">
@@ -232,7 +320,8 @@ footer a{color:var(--dim)}
     <p class="note">Pour partager votre liste avec un autre musicien : « Partager / sauvegarder » crée un fichier, qu’il ouvre avec « Charger un fichier ».</p>
     <p class="note" id="memNote"></p>
   </section>
-
+  </div>
+  <div class="subpane" id="sp-nappe" data-p="nappe" role="tabpanel" hidden>
   <section class="card drone" aria-label="Nappe de fond">
     <div class="dronehead"><h2>Nappe de fond</h2><button class="btn" id="dOn" aria-pressed="false">Lancer la nappe</button></div>
     <p class="note" style="margin:0 0 12px">Une nappe qui tient toute seule dans la tonalité du chant, pour les transitions, la prière et les introductions. Vos mains restent libres pour jouer par-dessus. Changer de tonalité fait un fondu, sans coupure.</p>
@@ -254,10 +343,10 @@ footer a{color:var(--dim)}
       </div>
     </div>
   </section>
-
-  <section class="card sounds">
-    <h2>Sons</h2>
-    <div id="soundGrid"></div>
+  </div>
+  <div class="subpane" id="sp-couches" data-p="couches" role="tabpanel" hidden>
+  <section class="card">
+    <h2>Superposer un 2e son et main gauche</h2>
     <div class="parts">
       <div>
         <div class="octrow"><label for="octMain">Octave du son principal</label><select id="octMain" class="oct"></select></div>
@@ -272,7 +361,8 @@ footer a{color:var(--dim)}
       </div>
     </div>
   </section>
-
+  </div>
+  <div class="subpane" id="sp-effets" data-p="effets" role="tabpanel" hidden>
   <div class="panel">
     <section class="card">
       <h2>Son</h2>
@@ -300,6 +390,10 @@ footer a{color:var(--dim)}
       <button class="btn" id="tapBtn" style="width:100%">Taper le tempo</button>
       <p class="note">« Scintillante » ajoute une traîne qui monte d’une octave, idéale sous une nappe. Tapez 3 ou 4 fois au rythme du chant pour caler l’écho.</p>
     </section>
+  </div>
+  </div>
+  <div class="subpane" id="sp-arpeges" data-p="arpeges" role="tabpanel" hidden>
+  <div class="panel">
     <section class="card">
       <h2>Arpèges et accords</h2>
       <div class="row"><label for="chord">Accord automatique (un doigt)</label><span></span><select id="chord" style="grid-column:1/-1"><option value="off">Non</option><option value="oct">Octave</option><option value="fifth">Quinte</option><option value="power">Quinte + octave</option><option value="add9">Quinte + neuvième (louange)</option><option value="sus">Sus4</option><option value="maj">Accord majeur</option><option value="min">Accord mineur</option></select></div>
@@ -312,6 +406,10 @@ footer a{color:var(--dim)}
         <div class="seg" id="arpLatch"><button data-v="false">Tant que je tiens</button><button data-v="true">Continue seul</button></div></div>
       <p class="note">Main droite seulement (au-dessus du point de séparation). Le tempo est celui du bouton « Taper le tempo » (100 BPM sinon).</p>
     </section>
+  </div>
+  </div>
+  <div class="subpane" id="sp-reglages" data-p="reglages" role="tabpanel" hidden>
+  <div class="panel">
     <section class="card">
       <h2>Jeu</h2>
       <div class="row"><label>Toucher</label><span></span>
@@ -339,13 +437,13 @@ footer a{color:var(--dim)}
       <p class="note">Sans le PSR, vous pouvez tester avec la souris ou le clavier de l'ordinateur (rangée Q S D F G H J K, barre d'espace = pédale).</p>
     </section>
   </div>
-
   <section class="card learncard">
       <h2>Commandes du PSR</h2>
       <p class="note" style="margin:0 0 8px">Cliquez « Apprendre » puis bougez un bouton, un curseur ou une pédale du PSR : il commandera ce réglage. Tout est gardé pour la prochaine fois.</p>
       <div id="learnList"></div>
       <p class="note" id="learnNote"></p>
   </section>
+  </div>
 
   </div>
   <div id="mods"></div>
@@ -813,7 +911,33 @@ function paintSounds(){document.querySelectorAll('#soundGrid .snd').forEach(b=>b
   $('soundTxt').textContent=parts.join(' ').toUpperCase();
   document.querySelectorAll('.kb .split').forEach(k=>k.classList.remove('split'));if(S.left!=='none'&&keyEl[S.split])keyEl[S.split].classList.add('split');
   $('splitSel').disabled=S.left==='none'}
-$('soundGrid').innerHTML=CATS.map((c,i)=>'<div class="cat">'+c+'</div><div class="grid">'+PRESETS.filter(p=>p.cat===i).map(p=>'<button class="snd" data-id="'+p.id+'">'+p.name+'<small>'+(p.rec?'<b class="st">Enregistré</b> · ':'')+p.hint+'</small></button>').join('')+'</div>').join('')+'<p class="note" id="loadNote" hidden></p>';
+/* familles de sons (boutons Piano, Synthés, Cordes…) : un son peut être dans deux familles */
+const FAMS=[
+ {id:'piano',ic:'🎹',n:'Piano',ids:['piano','grandb','upright','harpsi']},
+ {id:'epiano',ic:'✨',n:'Piano électrique',ids:['rhodes','rhodes_pan','rhodes_amp','wurli','wurli_trem','cp80','pianet','fmpiano']},
+ {id:'orgue',ic:'⛪',n:'Orgue',ids:['organ','pipe','pipesoft']},
+ {id:'cordes',ic:'🎻',n:'Cordes',ids:['vstrings','padcordes','harp']},
+ {id:'vents',ic:'🎺',n:'Vents et cuivres',ids:['vbrass','sax','flute','brass_power','brass_hyper']},
+ {id:'choeurs',ic:'🎤',n:'Chœurs',ids:['choirah','choiroo','padvoix']},
+ {id:'nappes',ic:'☁️',n:'Nappes',ids:['padnewage','padsweep','padsoundtrack','padcordes','syn_dream','syn_phase','syn_atmos']},
+ {id:'synthes',ic:'🎛️',n:'Synthés',ids:PRESETS.filter(p=>p.cat===5).map(p=>p.id)},
+ {id:'guitares',ic:'🎸',n:'Guitares et basse',ids:PRESETS.filter(p=>p.cat===3).map(p=>p.id)},
+ {id:'perc',ic:'🥁',n:'Batterie et percussions',ids:['batterie','vibes']}];
+{const CATF=['piano','orgue','vents','guitares','nappes','synthes','perc'],seen=new Set(FAMS.flatMap(f=>f.ids));
+ FAMS.forEach(f=>f.ids=f.ids.filter(id=>PRESET[id]));PRESETS.forEach(p=>{if(!seen.has(p.id))FAMS.find(f=>f.id===CATF[p.cat]).ids.push(p.id)})}
+const sndBtn=p=>'<button class="snd" data-id="'+p.id+'">'+p.name+'<small>'+(p.rec?'<b class="st">Enregistré</b> · ':'')+p.hint+'</small></button>';
+$('soundGrid').innerHTML=FAMS.map(f=>'<div class="grid famgrid" data-f="'+f.id+'" role="tabpanel" aria-label="'+f.n+'" hidden>'+f.ids.map(id=>sndBtn(PRESET[id])).join('')+'</div>').join('')+'<p class="note" id="loadNote" hidden></p>';
+$('fams').innerHTML=FAMS.map(f=>'<button type="button" class="fam" role="tab" data-f="'+f.id+'" aria-selected="false"><span class="ic" aria-hidden="true">'+f.ic+'</span><span class="fn">'+f.n+'</span><small class="fs"></small></button>').join('');
+let famCur=localStorage.getItem('pds.fam'),famMain=null;
+function famOf(id){const f=FAMS.find(f=>f.id===famCur&&f.ids.includes(id))||FAMS.find(f=>f.ids.includes(id));return f?f.id:'piano'}
+function paintFams(){if(S.main!==famMain){if(famMain!==null||!FAMS.some(f=>f.id===famCur))famCur=famOf(S.main);famMain=S.main}
+  document.querySelectorAll('#fams .fam').forEach(b=>{const f=FAMS.find(x=>x.id===b.dataset.f),has=f.ids.includes(S.main);
+    b.setAttribute('aria-selected',String(f.id===famCur));b.classList.toggle('has',has);b.querySelector('.fs').textContent=has?PRESET[S.main].name:''});
+  document.querySelectorAll('#soundGrid .famgrid').forEach(g=>g.hidden=g.dataset.f!==famCur)}
+$('fams').addEventListener('click',e=>{const b=e.target.closest('.fam');if(!b)return;famCur=b.dataset.f;try{localStorage.setItem('pds.fam',famCur)}catch(x){}paintFams()});
+{const ps=paintSounds;paintSounds=function(){ps();paintFams();paintEcSnd()}}
+function paintEcSnd(){const el=$('ecSnd');if(!el)return;let t=PRESET[S.main].name;if(S.layer!=='none'&&S.layer!==S.main)t+=' + '+PRESET[S.layer].name;
+  el.textContent=t;const l=$('ecSndL');if(l)l.textContent=S.left!=='none'?'Main gauche : '+PRESET[S.left].name:''}
 function loadSelected(){[S.main,S.layer,S.left].forEach(id=>{if(id&&id!=='none')ensureInst(id)})}
 $('soundGrid').addEventListener('click',e=>{const b=e.target.closest('.snd');if(!b)return;S.main=b.dataset.id;store.set('main',S.main);paintSounds();ensureInst(S.main)});
 soundOptions($('layerSel'),'Aucun');soundOptions($('leftSel'),'Même son que la main droite');
@@ -1013,13 +1137,31 @@ $('memCopy').onclick=async()=>{const txt=mems.map((m,i)=>(i+1)+'. '+m.name+(m.s.
    ids.forEach(id=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(id===(cur||'jouer')));const m=mods[id];
      b.textContent=id==='jouer'?'🎹 Jouer':((m.icone?m.icone+' ':'')+(m.titre||id));b.onclick=()=>PDS.show(id);tabs.appendChild(b)})}
  PDS.show=id=>{if(!panes[id])return;const prev=cur||'jouer';if(prev!==id&&mods[prev]&&mods[prev].hide)try{mods[prev].hide()}catch(e){}
-   Object.entries(panes).forEach(([k,el])=>el.hidden=k!==id);cur=id;try{localStorage.setItem('pds.tab',id)}catch(e){}paintTabs();if(mods[id]&&mods[id].show)try{mods[id].show()}catch(e){}};
+   Object.entries(panes).forEach(([k,el])=>el.hidden=k!==id);cur=id;document.body.dataset.tab=id;try{localStorage.setItem('pds.tab',id)}catch(e){}paintTabs();if(mods[id]&&mods[id].show)try{mods[id].show()}catch(e){}};
  PDS._addTab=addTab;PDS._mods.forEach(addTab);paintTabs();
  PDS._started=()=>{midiStarted=true};
  Object.defineProperty(PDS,'mem',{get:()=>S.mem});Object.defineProperty(PDS,'tr',{get:()=>S.tr});
  {const pm=paintMems;paintMems=function(){pm();document.dispatchEvent(new CustomEvent('pds:mem'))}}
  ['grilles','analyse','accords','oreille','planning','metronome','enregistreur'].forEach(id=>loadScript('modules/'+id+'.js').catch(()=>{}));
 }
+/* ---------- écran du haut, sous-onglets ---------- */
+{const SUBS=[['memoires','📋','Chants (mémoires)'],['nappe','🌫️','Nappe de fond'],['couches','➕','2e son et main gauche'],['effets','🎚️','Volume et effets'],['arpeges','🔁','Arpèges et accords auto'],['reglages','⚙️','Réglages et clavier']];
+ const st=$('subtabs');st.innerHTML=SUBS.map(([id,ic,n])=>'<button type="button" role="tab" data-p="'+id+'" aria-controls="sp-'+id+'"><span aria-hidden="true">'+ic+'</span> '+n+'</button>').join('');
+ let sub=localStorage.getItem('pds.sub');if(!SUBS.some(s=>s[0]===sub))sub='memoires';
+ const showSub=id=>{sub=id;try{localStorage.setItem('pds.sub',id)}catch(e){}st.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===id)));
+   document.querySelectorAll('.subpane').forEach(p=>p.hidden=p.dataset.p!==id)};
+ st.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSub(b.dataset.p)});showSub(sub);
+ PDS.showSub=showSub;
+ const proxy=(a,b)=>$(a).addEventListener('click',()=>$(b).click());
+ proxy('ecPrev','memPrev');proxy('ecNext','memNext');proxy('ecTrDown','trDown');proxy('ecTrUp','trUp');proxy('ecPad','dOn');proxy('ecStage','stageBtn');proxy('ecStop','panic');
+ const watch=(src,fn)=>{fn();new MutationObserver(fn).observe($(src),{childList:true,characterData:true,subtree:true,attributes:true})};
+ watch('memTitle',()=>{$('ecMem').textContent=$('memTitle').textContent});
+ watch('trO',()=>{const v=$('trO').textContent;$('ecTr').textContent=v;$('ecTr').classList.toggle('on',v!=='0')});
+ watch('dOn',()=>{const on=S.dOn,b=$('ecPad');b.setAttribute('aria-pressed',String(on));b.classList.toggle('live',on);b.textContent=on?'Nappe · '+NN[((S.dKey+S.tr)%12+12)%12]:'Nappe'});
+ $('ecMem').parentNode.addEventListener('click',()=>{PDS.show('jouer');showSub('memoires');$('sp-memoires').scrollIntoView({behavior:'smooth',block:'start'})});
+ document.body.dataset.tab='jouer';paintEcSnd()}
+{const c=document.querySelector('#mod-jouer .case'),b=$('kbTog');const set=on=>{c.classList.toggle('small',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'Agrandir le clavier':'Réduire le clavier'};
+ set(localStorage.getItem('pds.kbsmall')==='1');b.onclick=()=>{const on=!c.classList.contains('small');set(on);try{localStorage.setItem('pds.kbsmall',on?'1':'0')}catch(e){}}}
 /* ---------- start ---------- */
 ['main','layer','left'].forEach(k=>{if(S[k]!=='none'&&!PRESET[S[k]])S[k]=k==='main'?'piano':'none'});buildKeys();paintSounds();$('nSounds').textContent=PRESETS.length;
 try{buildContext();showAudio();loadAll().then(loadSelected)}catch(e){progress(0,'Le son ne peut pas démarrer dans ce navigateur. Utilisez Chrome ou Edge.')}
