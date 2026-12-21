@@ -11,6 +11,9 @@
      PDS.noteOn(n,v) / PDS.noteOff(n) -> comme si l'on jouait la touche (son courant + onNote)
      PDS.lightKey(n,bool)             -> allume une touche du grand clavier (onglet Jouer)
      PDS.mems (lecture) [{name,s:{dKey,tr,dOn,...}}], PDS.applyMem(i), PDS.addMem(nom, réglagesPartiels) -> index
+     PDS.mem -> index de la mémoire courante (-1 si aucune)   PDS.tr -> transposition en demi-tons
+     document 'pds:mem' (événement) -> la liste ou la mémoire courante a changé
+     PDS.stepHook=fn(d) -> appelé avant chaque « mémoire suivante/précédente » (flèches, pédale, mode scène) ; renvoyer true pour l'intercepter (Grilles)
      PDS.NN  -> ['Do','Do#','Ré',...]   PDS.show(id) -> change d'onglet   PDS.toast(texte)   PDS.ctx -> AudioContext
    Le #fragment de l'adresse n'est pas utilisé par les onglets. */
 PDS.register({id:'exemple',titre:'Exemple',icone:'⭐',
