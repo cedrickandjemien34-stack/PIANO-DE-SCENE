@@ -287,6 +287,8 @@ function step(d){if(!O.pedal)return false;if(!(visible&&!editing)&&!(stageOpen()
 P=null;
 PDS.register({id:'grilles',titre:'Grilles',icone:'📜',
   init(e,B){P=B;el=e;load();
+    /* l'onglet Analyse envoie ici les grilles trouvées dans un morceau */
+    B.grilles={add(g){const n=Object.assign({id:uid()},g);G.push(n);save();cur=n.id;editing=false;page=0;paint()}};
     const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
     e.innerHTML='<div class="card grl-top"><div><div class="grl-readout"><div class="grl-bigc"></div></div><div class="grl-sub"></div></div>'+
       '<div class="grl-opts"><label><input type="checkbox" data-o="show"> Montrer l\u2019accord joué (Jouer et mode scène)</label>'+
