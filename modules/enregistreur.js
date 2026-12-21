@@ -148,7 +148,7 @@ const css=`
 .enr-btns{display:flex;flex-wrap:wrap;gap:8px}.enr-btns .btn{font-size:15px}
 .enr-btns .btn.play{background:var(--felt);border-color:var(--felt);min-width:120px}
 .enr-btns .sp{flex:1}
-.enr-btns .btn.del.sure{background:#7d1219;border-color:var(--felt2)}
+.enr-btns .btn.del.sure{background:#123a7a;border-color:var(--felt2)}
 .enr-empty{color:var(--dim);text-align:center;padding:26px 10px}
 .enr-pill{cursor:pointer;font:inherit;color:var(--ink)}.enr-pill:hover{border-color:var(--gold)}
 .enr-pill.on{border-color:var(--felt2)}
@@ -228,7 +228,7 @@ function drawWave(t){const cv=t._cv;if(!cv||!cv.isConnected)return;const dpr=win
   if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const a=Math.floor(t.ts/STEP),b=Math.ceil(t.te/STEP),n=Math.max(1,b-a),pos=playing===t?(audio.currentTime-t.ts)/(t.te-t.ts):-1;
   for(let x=0;x<w;x++){const i0=a+Math.floor(x/w*n),i1=Math.max(i0+1,a+Math.floor((x+1)/w*n));let m=0;for(let i=i0;i<i1;i++)m=Math.max(m,t.peaks[i]||0);
-    const y=Math.max(1,m/255*(h/2-3));g.fillStyle=pos>=0&&x/w<=pos?'#e8505a':'#7a7064';g.fillRect(x,h/2-y,1,y*2)}
+    const y=Math.max(1,m/255*(h/2-3));g.fillStyle=pos>=0&&x/w<=pos?'#5ea0ff':'#7a7064';g.fillRect(x,h/2-y,1,y*2)}
   if(pos>=0){g.fillStyle='#f2ede3';g.fillRect(Math.round(pos*w),0,2,h)}}
 PDS.register({id:'enregistreur',titre:'Enregistreur',icone:'⏺',init,show(){refresh();paintMics()},hide(){}});
 window.PDSEnregistreur={start:startRec,stop:()=>stopRec(),toggle:toggleRec,get recording(){return!!R}};
