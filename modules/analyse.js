@@ -133,6 +133,26 @@ function ENGINE(){
   return{features,fft,melodyCands}
 }
 
+/* ======================= IA : Basic Pitch (Spotify, Apache 2.0) ======================= */
+/* Réseau de neurones qui écoute le morceau et sort, 86 fois par seconde, la probabilité de chaque touche (88).
+   On s'en sert : 1) pour renforcer les notes « calculées » de chaque temps (accords), 2) pour la mélodie (notes du réseau). */
+const BP_FPS=22050/256;
+/* moyenne par temps de la probabilité de chaque note, puis renfort multiplicatif des activations calculées */
+function bpBoost(F,fr,nf){const B=F.beats.length,NN=F.NN,LO=F.LO,act=F.act;
+  for(let b=0;b<B;b++){const a=Math.floor(F.beats[b]*BP_FPS),z=Math.max(a+1,Math.floor((b+1<B?F.beats[b+1]:F.dur)*BP_FPS));
+    for(let n=0;n<NN;n++){const k=LO+n-21;let v=0,c=0;if(k>=0&&k<88)for(let f=a;f<z&&f<nf;f++){v+=fr[f*88+k];c++}v=c?v/c:0;act[b*NN+n]*=0.15+v*v}}
+  F.ia=true}
+/* mélodie à partir des notes du réseau : la note la plus haute parmi les plus fortes, à chaque instant */
+function bpMelody(notes,opt){opt=Object.assign({lo:52,hi:96,amin:.4,rel:.8,minLen:.13},opt||{});
+  const ns=notes.filter(n=>n.m>=opt.lo&&n.m<=opt.hi&&n.a>=opt.amin).sort((x,y)=>x.t0-y.t0);if(!ns.length)return[];
+  const dt=0.01,T=ns.reduce((m,n)=>Math.max(m,n.t1),0),N=Math.ceil(T/dt),pick=new Array(N+1).fill(null);let j=0;const act=[];
+  for(let i=0;i<N;i++){const t=i*dt;while(j<ns.length&&ns[j].t0<=t)act.push(ns[j++]);for(let k=act.length-1;k>=0;k--)if(act[k].t1<=t)act.splice(k,1);
+    if(!act.length)continue;let mx=0;for(const n of act)if(n.a>mx)mx=n.a;let best=null,bs=-1e9;
+    for(const n of act)if(n.a>=mx*opt.rel){const sc=n.m-6*Math.min(1,t-n.t0);if(sc>bs){bs=sc;best=n}}pick[i]=best}
+  const out=[];let c=null,st=0;
+  for(let i=0;i<=N;i++){const p=pick[i];if(p!==c){if(c){const s0=st*dt,t0=c.t0>s0-0.02?c.t0:s0,t1=i*dt;if(t1-t0>=opt.minLen)out.push({t0,t1,m:c.m,v:Math.min(1,c.a)})}c=p;st=i}}
+  return out}
+
 /* ======================= ÉTIQUETAGE (accords, tonalité) ======================= */
 /* rôles : R fondamentale, T tierce, F quinte (facultative), S suspendue, X 6/7, E extension, A altération */
 const TYPES=[
@@ -384,15 +404,33 @@ function init(sec,PDS){P=PDS;root=sec;load();
    <div class="ana-note">Chargez un chant (MP3, MP4, M4A, WAV…). L'application trouve la tonalité, le tempo et les accords, avec les couleurs gospel (7M, m9, 9sus4, 13, 7(♭9), Fa/Sol…). Tout reste dans votre appareil. C'est une aide : vérifiez à l'oreille et touchez un accord pour le corriger.</div></div>
    <label class="ana-drop" id="anaDrop"><input type="file" id="anaFile" accept="audio/*,video/*,.mp3,.mp4,.m4a,.wav,.ogg,.aac,.flac,.webm,.mov" hidden>
      <b>📂 Choisir un fichier</b> ou le déposer ici<small>MP3, MP4 (vidéo), M4A, WAV, OGG, FLAC</small></label>
+   <label class="ana-note" style="display:block;margin:6px 0"><input type="checkbox" id="anaIA"> 🧠 Écoute par intelligence artificielle (plus précis, un peu plus lent ; tout reste sur cet appareil)</label>
    <div id="anaProg" hidden><div class="ana-bar"><i></i></div><div class="ana-note" id="anaProgT"></div></div>
    <div id="anaRes" hidden></div>
    <div id="anaLibBox"></div></div>`;
   el={drop:sec.querySelector('#anaDrop'),file:sec.querySelector('#anaFile'),prog:sec.querySelector('#anaProg'),progT:sec.querySelector('#anaProgT'),res:sec.querySelector('#anaRes'),lib:sec.querySelector('#anaLibBox')};
+  const ia=sec.querySelector('#anaIA');ia.checked=O.ia!==false;ia.onchange=()=>{O.ia=ia.checked;saveO()};
   el.file.onchange=()=>{const f=el.file.files[0];el.file.value='';if(f)analyzeFile(f)};
   ['dragover','dragenter'].forEach(e=>el.drop.addEventListener(e,ev=>{ev.preventDefault();el.drop.classList.add('ana-over')}));
   ['dragleave','drop'].forEach(e=>el.drop.addEventListener(e,ev=>{ev.preventDefault();el.drop.classList.remove('ana-over')}));
   el.drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)analyzeFile(f)});
   paintLib()}
+
+/* ---------- intelligence artificielle (chargée seulement au premier usage, marche hors ligne) ---------- */
+let IA=null;
+function loadJS(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error('chargement '+src));document.head.appendChild(s)})}
+function loadIA(){if(IA)return IA;IA=(async()=>{const b='modules/ia/';
+    if(!self.tf)await loadJS(b+'tf.min.js');if(!self.PDSBasicPitch)await loadJS(b+'basic-pitch.min.js');if(!self.PDSBPModel)await loadJS(b+'basic-pitch-model.js');
+    const tf=self.tf;try{await tf.setBackend('webgl')}catch(e){}if(tf.getBackend()!=='webgl')await tf.setBackend('cpu');await tf.ready();
+    const M=self.PDSBPModel,raw=atob(M.w),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+    const model=await tf.loadGraphModel(tf.io.fromMemory(Object.assign({},M.meta,{weightData:u.buffer})));
+    return new self.PDSBasicPitch.BasicPitch(Promise.resolve(model))})();
+  IA.catch(()=>{IA=null});return IA}
+async function runIA(x,onp){const bp=await loadIA(),B=self.PDSBasicPitch,fr=[],on=[];
+  await bp.evaluateModel(x,(f,o)=>{for(const r of f)fr.push(r);for(const r of o)on.push(r)},p=>onp(Math.min(1,p)));
+  const nf=fr.length,flat=new Float32Array(nf*88);for(let i=0;i<nf;i++)flat.set(fr[i],i*88);
+  const notes=B.noteFramesToTime(B.outputToNotesPoly(fr,on,.5,.3,5,true,null,null,true,11)).map(n=>({t0:n.startTimeSeconds,t1:n.startTimeSeconds+n.durationSeconds,m:n.pitchMidi,a:n.amplitude}));
+  return{flat,nf,notes}}
 
 function progress(p,t){el.prog.hidden=false;el.prog.querySelector('i').style.width=Math.round(p*100)+'%';el.progT.textContent=t||''}
 
@@ -401,7 +439,9 @@ async function decode(file){const buf=await file.arrayBuffer();const AC=window.A
   try{ab=await ac.decodeAudioData(buf.slice(0))}catch(e){ab=await decodeViaElement(file)}
   const sr=11025,len=Math.ceil(ab.duration*sr);const off=new OfflineAudioContext(1,len,sr);const s=off.createBufferSource();s.buffer=ab;
   const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4800;s.connect(lp);lp.connect(off.destination);s.start();
-  const r=await off.startRendering();return{x:r.getChannelData(0),sr,dur:ab.duration}}
+  const r=await off.startRendering();let x22=null;
+  try{const s2=22050,o2=new OfflineAudioContext(1,Math.ceil(ab.duration*s2),s2),b2=o2.createBufferSource();b2.buffer=ab;b2.connect(o2.destination);b2.start();x22=(await o2.startRendering()).getChannelData(0)}catch(e){}
+  return{x:r.getChannelData(0),sr,dur:ab.duration,x22}}
 /* secours : certains MP4/MOV ne se décodent pas d'un bloc ; on lit la piste son en temps réel (accéléré) */
 function decodeViaElement(file){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=false;v.src=URL.createObjectURL(file);
   v.onerror=()=>rej(new Error('format'));v.onloadedmetadata=async()=>{try{const ac=new AudioContext();const src=ac.createMediaElementSource(v);const dst=ac.createMediaStreamDestination();src.connect(dst);
@@ -409,20 +449,23 @@ function decodeViaElement(file){return new Promise((res,rej)=>{const v=document.
     v.playbackRate=4;rec.start();await v.play();progress(0.02,'Lecture de la piste son de la vidéo…');v.onended=()=>rec.stop();
     const tick=setInterval(()=>{if(v.ended||v.paused){clearInterval(tick);return}progress(0.02+0.2*v.currentTime/v.duration,'Lecture de la piste son de la vidéo…')},400)}catch(e){rej(e)}}})}
 
-function runEngine(x,sr){return new Promise((res,rej)=>{let w=null;
+function runEngine(x,sr,pa,pb){pa=pa==null?.25:pa;pb=pb==null?.73:pb;return new Promise((res,rej)=>{let w=null;
   try{const src='const E=('+ENGINE.toString()+')();onmessage=e=>{try{const r=E.features(e.data.x,e.data.sr,(p,t)=>postMessage({p,t}));postMessage({r},[r.act.buffer])}catch(err){postMessage({err:String(err)})}}';
     w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){w=null}
   if(!w){/* sans Worker : dans la page */setTimeout(()=>{try{res(ENGINE().features(x,sr,progress))}catch(e){rej(e)}},30);return}
-  worker=w;w.onmessage=e=>{const d=e.data;if(d.p!=null)progress(0.25+0.73*d.p,d.t);else{w.terminate();worker=null;d.err?rej(new Error(d.err)):res(d.r)}};
+  worker=w;w.onmessage=e=>{const d=e.data;if(d.p!=null)progress(pa+pb*d.p,d.t);else{w.terminate();worker=null;d.err?rej(new Error(d.err)):res(d.r)}};
   w.onerror=e=>{w.terminate();worker=null;try{res(ENGINE().features(x,sr,progress))}catch(er){rej(er)}};
   w.postMessage({x,sr},[x.buffer])})}
 
 async function analyzeFile(file){if(busy)return;busy=true;stopPlay();
   try{progress(0.01,'Ouverture de « '+file.name+' »…');const d=await decode(file);
     if(d.dur>15*60)throw new Error('long');
-    progress(0.25,'Analyse…');F=await runEngine(d.x,d.sr);
+    const useIA=O.ia!==false&&d.x22;progress(0.25,'Analyse…');F=await runEngine(d.x,d.sr,.25,useIA?.33:.73);
+    if(useIA){try{progress(.6,'Écoute par l’intelligence artificielle…');const ia=await runIA(d.x22,p=>progress(.6+.38*p,'Écoute par l’intelligence artificielle… '+Math.round(p*100)+' %'));
+        bpBoost(F,ia.flat,ia.nf);F.bpn=ia.notes}
+      catch(e){console.warn('IA',e);P.toast&&P.toast('Intelligence artificielle indisponible ici : analyse classique')}}
     if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(file);
-    cur={id:uid(),name:file.name.replace(/\.[^.]+$/,''),date:Date.now(),data:pack(F),edits:{},rich:O.rich,file:file.name,video:/^video|\.mp4$|\.mov$|\.webm$/i.test(file.type+file.name)};
+    cur={id:uid(),name:file.name.replace(/\.[^.]+$/,''),date:Date.now(),data:pack(F),edits:{},rich:O.rich,ia:!!F.ia,bpn:F.bpn?packBpn(F.bpn):null,file:file.name,video:/^video|\.mp4$|\.mov$|\.webm$/i.test(file.type+file.name)};
     LOOP={a:null,b:null,on:false};cur.mreg=O.reg;cur.mlen=O.mlen;cur.mel=packMel(retrack());relabel();LIB.unshift(cur);if(LIB.length>12)LIB.length=12;saveLib();
     el.prog.hidden=true;paint();paintLib();P.toast&&P.toast('Analyse terminée : '+keyName(cur.key,O.mode==='en'))}
   catch(e){console.error(e);el.prog.hidden=false;el.prog.querySelector('i').style.width='0';
@@ -507,11 +550,16 @@ function wireAcc(q,pl,key){
 
 /* ---------- mode Mélodie / solo ---------- */
 const REG={aigu:[52,96,'Aigu : solo de guitare, voix, sax'],medium:[45,84,'Medium : voix d\'homme, guitare grave'],grave:[28,55,'Grave : ligne de basse'],tout:[40,96,'Tout']};
-function retrack(){if(!F||!F.mel)return null;const r=REG[O.reg]||REG.aigu;return trackMelody(F.mel,{lo:r[0],hi:r[1],minLen:O.mlen})}
+function retrack(){const r0=REG[O.reg]||REG.aigu,bpn=(F&&F.bpn)||(cur&&cur.bpn&&unpackBpn(cur.bpn));
+  if(bpn){if(F&&!F.bpn)F.bpn=bpn;return bpMelody(bpn,{lo:r0[0],hi:r0[1],minLen:O.mlen+.03})}
+  if(!F||!F.mel)return null;const r=REG[O.reg]||REG.aigu;return trackMelody(F.mel,{lo:r[0],hi:r[1],minLen:O.mlen})}
+/* notes du réseau, compactes : [début, durée] en centièmes, note, force en % */
+function packBpn(ns){const o=[];for(const n of ns)if(n.a>=.35)o.push(Math.round(n.t0*100),Math.max(1,Math.round((n.t1-n.t0)*100)),n.m,Math.round(n.a*100));return o}
+function unpackBpn(a){const o=[];for(let i=0;i+3<a.length;i+=4)o.push({t0:a[i]/100,t1:(a[i]+a[i+1])/100,m:a[i+2],a:a[i+3]/100});return o}
 function packMel(n){return n?n.map(x=>[Math.round(x.t0*1000)/1000,Math.round(x.t1*1000)/1000,x.m,x.v]):null}
 function melNotes(){if(!cur||!cur.mel)return null;return cur.mel.map(([t0,t1,m,v])=>({t0,t1,m,v}))}
 function noteLabel(m,en){const k=cur?cur.key:-1;return nn(m,k,en)+(Math.floor(m/12)-2)}
-function melBody(ML){const canRe=!!(F&&F.mel);const r=REG[cur.mreg||O.reg]?cur.mreg||O.reg:'aigu';
+function melBody(ML){const canRe=!!(F&&(F.mel||F.bpn))||!!(cur&&cur.bpn);const r=REG[cur.mreg||O.reg]?cur.mreg||O.reg:'aigu';
   let rows='';if(ML){const segs=segsWithEdits(),bpb=O.bpb,d0=downbeat(segs,bpb),bt=F.beats,B=bt.length;const barOf=t=>{let lo=0,hi=B-1,b=0;while(lo<=hi){const m=(lo+hi)>>1;if(bt[m]<=t+0.05){b=m;lo=m+1}else hi=m-1}return Math.floor((b-d0+bpb)/bpb)};
     const bars=new Map();ML.forEach((n,i)=>{const k=barOf(n.t0);if(!bars.has(k))bars.set(k,[]);bars.get(k).push(i)});
     rows=[...bars.entries()].map(([k,ids])=>`<div class="ana-mbar"><span class="ana-n">${k} · ${fmt(ML[ids[0]].t0)}</span>${ids.map(i=>`<span class="ana-mn" data-i="${i}">${esc(noteLabel(ML[i].m,O.mode==='en'))}</span>`).join('')}</div>`).join('')}
@@ -649,6 +697,6 @@ function paintLib(){if(!LIB.length){el.lib.innerHTML='';return}
     const s=LIB[+b.dataset.i];if(cur&&s.id===cur.id)return;stopPlay();if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}LOOP={a:null,b:null,on:false};cur=s;F=unpack(s.data);if(!cur.segs||cur.rich!==O.rich)relabel();paint();paintLib();el.res.scrollIntoView({behavior:'smooth'})}}
 
 /* accès pour les tests (navigateur sans interface) */
-window.PDSAnalyse={ENGINE,label,trackMelody,chordName,parseName,voicing,gridText:()=>cur&&gridText(),analyzeFile,get cur(){return cur},get F(){return F}};
+window.PDSAnalyse={ENGINE,label,trackMelody,bpBoost,bpMelody,chordName,parseName,voicing,gridText:()=>cur&&gridText(),analyzeFile,get cur(){return cur},get F(){return F}};
 if(window.PDS&&PDS.register)PDS.register({id:'analyse',titre:'Analyse',icone:'🎧',init,show(){setTimeout(placeStick,50)},hide(){stopPlay();stopMel()}});
 })();

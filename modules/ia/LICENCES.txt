@@ -1,0 +1,12 @@
+Intelligence artificielle de l'onglet Analyse — logiciels libres utilisés
+
+1) Basic Pitch (Spotify), modèle et code — licence Apache 2.0
+   https://github.com/spotify/basic-pitch-ts
+   Fichiers : basic-pitch.min.js, basic-pitch-model.js (version 1.0.1)
+
+2) TensorFlow.js (Google) — licence Apache 2.0
+   https://github.com/tensorflow/tfjs
+   Fichier : tf.min.js (version 4.22.0)
+
+Texte de la licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0
+Le son n'est jamais envoyé sur Internet : tout est calculé dans le navigateur.
