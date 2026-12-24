@@ -405,11 +405,13 @@ function init(sec,PDS){P=PDS;root=sec;load();
    <label class="ana-drop" id="anaDrop"><input type="file" id="anaFile" accept="audio/*,video/*,.mp3,.mp4,.m4a,.wav,.ogg,.aac,.flac,.webm,.mov" hidden>
      <b>📂 Choisir un fichier</b> ou le déposer ici<small>MP3, MP4 (vidéo), M4A, WAV, OGG, FLAC</small></label>
    <label class="ana-note" style="display:block;margin:6px 0"><input type="checkbox" id="anaIA"> 🧠 Écoute par intelligence artificielle (plus précis, un peu plus lent ; tout reste sur cet appareil)</label>
+   <label class="ana-note" style="display:block;margin:6px 0 6px 22px"><input type="checkbox" id="anaSep"> 🎚️ Séparer les instruments d'abord (accords plus justes quand il y a du chant et de la batterie ; téléchargement unique de 172 Mo ; rapide sur un PC récent, très lent sans carte graphique compatible)</label>
    <div id="anaProg" hidden><div class="ana-bar"><i></i></div><div class="ana-note" id="anaProgT"></div></div>
    <div id="anaRes" hidden></div>
    <div id="anaLibBox"></div></div>`;
   el={drop:sec.querySelector('#anaDrop'),file:sec.querySelector('#anaFile'),prog:sec.querySelector('#anaProg'),progT:sec.querySelector('#anaProgT'),res:sec.querySelector('#anaRes'),lib:sec.querySelector('#anaLibBox')};
-  const ia=sec.querySelector('#anaIA');ia.checked=O.ia!==false;ia.onchange=()=>{O.ia=ia.checked;saveO()};
+  const ia=sec.querySelector('#anaIA'),sp=sec.querySelector('#anaSep');ia.checked=O.ia!==false;sp.checked=!!O.sep;if(O.sep==null)hasGPU().then(g=>{if(O.sep==null){O.sep=g;sp.checked=g}});sp.disabled=!ia.checked;
+  ia.onchange=()=>{O.ia=ia.checked;sp.disabled=!ia.checked;saveO()};sp.onchange=()=>{O.sep=sp.checked;saveO()};
   el.file.onchange=()=>{const f=el.file.files[0];el.file.value='';if(f)analyzeFile(f)};
   ['dragover','dragenter'].forEach(e=>el.drop.addEventListener(e,ev=>{ev.preventDefault();el.drop.classList.add('ana-over')}));
   ['dragleave','drop'].forEach(e=>el.drop.addEventListener(e,ev=>{ev.preventDefault();el.drop.classList.remove('ana-over')}));
@@ -432,6 +434,32 @@ async function runIA(x,onp){const bp=await loadIA(),B=self.PDSBasicPitch,fr=[],o
   const notes=B.noteFramesToTime(B.outputToNotesPoly(fr,on,.5,.3,5,true,null,null,true,11)).map(n=>({t0:n.startTimeSeconds,t1:n.startTimeSeconds+n.durationSeconds,m:n.pitchMidi,a:n.amplitude}));
   return{flat,nf,notes}}
 
+/* ---------- séparation des instruments : Demucs (Meta, MIT) via demucs-web + ONNX Runtime Web ----------
+   Le modèle (172 Mo) est téléchargé une seule fois depuis Hugging Face, puis gardé dans l'appareil. */
+const SEP_URL='https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx',SEP_CACHE='pds-ia-modeles';
+let SEP=null,GPU=null;
+function hasGPU(){if(!GPU)GPU=(async()=>{try{return!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){return false}})();return GPU}
+async function sepModel(onp){let c=null;try{c=await caches.open(SEP_CACHE);const r=await c.match(SEP_URL);if(r)return await r.arrayBuffer()}catch(e){c=null}
+  if(!confirm('Pour séparer les instruments, l’application doit télécharger une seule fois un fichier de 172 Mo (modèle Demucs, gratuit). Le télécharger maintenant ?'))throw new Error('annule');
+  const res=await fetch(SEP_URL);if(!res.ok||!res.body)throw new Error('téléchargement');const tot=+res.headers.get('Content-Length')||180534758,rd=res.body.getReader(),parts=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onp(Math.min(1,n/tot),'Téléchargement du modèle (une seule fois) : '+Math.round(n/1048576)+' / '+Math.round(tot/1048576)+' Mo')}
+  const blob=new Blob(parts);if(c)try{await c.put(SEP_URL,new Response(blob))}catch(e){console.warn('cache modèle',e)}return await blob.arrayBuffer()}
+function loadSep(onp){if(SEP)return SEP;SEP=(async()=>{const b='modules/ia/';if(!self.ort)await loadJS(b+'ort/ort.webgpu.min.js');if(!self.PDSDemucs)await loadJS(b+'demucs.min.js');
+    const ort=self.ort;ort.env.wasm.wasmPaths=location.protocol==='file:'?'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/':new URL(b+'ort/',location.href).href;
+    if(!self.crossOriginIsolated)ort.env.wasm.numThreads=1;
+    const buf=await sepModel(onp);onp(1,'Chargement du modèle…');
+    const p=new self.PDSDemucs.DemucsProcessor({ort,onLog:()=>{},sessionOptions:{executionProviders:(await hasGPU())?['webgpu','wasm']:['wasm']}});await p.loadModel(buf);return p})();
+  SEP.catch(()=>{SEP=null});return SEP}
+/* renvoie basse + instruments (sans voix ni batterie), mono 44,1 kHz */
+async function separate(ab,onp){const pr=await loadSep((p,t)=>onp(.3*p,t));
+  const len=Math.ceil(ab.duration*44100),o=new OfflineAudioContext(2,len,44100),s=o.createBufferSource();s.buffer=ab;s.connect(o.destination);s.start();const r=await o.startRendering();
+  const L=r.getChannelData(0),R=r.numberOfChannels>1?r.getChannelData(1):L;pr.onProgress=i=>onp(.3+.7*i.progress,'Séparation des instruments… '+Math.round(i.progress*100)+' %');
+  onp(.3,'Séparation des instruments…');const st=await pr.separate(L,R),m=new Float32Array(len);
+  for(const k of['bass','other']){const a=st[k];for(let i=0;i<len;i++)m[i]+=(a.left[i]+a.right[i])*.5}return m}
+async function resampleMono(x,sr,to,lp){const ab=new AudioBuffer({length:x.length,sampleRate:sr,numberOfChannels:1});ab.copyToChannel(x,0);
+  const o=new OfflineAudioContext(1,Math.ceil(x.length*to/sr),to),s=o.createBufferSource();s.buffer=ab;let n=s;
+  if(lp){const f=o.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;s.connect(f);n=f}n.connect(o.destination);s.start();return(await o.startRendering()).getChannelData(0)}
+
 function progress(p,t){el.prog.hidden=false;el.prog.querySelector('i').style.width=Math.round(p*100)+'%';el.progT.textContent=t||''}
 
 async function decode(file){const buf=await file.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;
@@ -441,7 +469,7 @@ async function decode(file){const buf=await file.arrayBuffer();const AC=window.A
   const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4800;s.connect(lp);lp.connect(off.destination);s.start();
   const r=await off.startRendering();let x22=null;
   try{const s2=22050,o2=new OfflineAudioContext(1,Math.ceil(ab.duration*s2),s2),b2=o2.createBufferSource();b2.buffer=ab;b2.connect(o2.destination);b2.start();x22=(await o2.startRendering()).getChannelData(0)}catch(e){}
-  return{x:r.getChannelData(0),sr,dur:ab.duration,x22}}
+  return{x:r.getChannelData(0),sr,dur:ab.duration,x22,ab}}
 /* secours : certains MP4/MOV ne se décodent pas d'un bloc ; on lit la piste son en temps réel (accéléré) */
 function decodeViaElement(file){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=false;v.src=URL.createObjectURL(file);
   v.onerror=()=>rej(new Error('format'));v.onloadedmetadata=async()=>{try{const ac=new AudioContext();const src=ac.createMediaElementSource(v);const dst=ac.createMediaStreamDestination();src.connect(dst);
@@ -460,12 +488,18 @@ function runEngine(x,sr,pa,pb){pa=pa==null?.25:pa;pb=pb==null?.73:pb;return new 
 async function analyzeFile(file){if(busy)return;busy=true;stopPlay();
   try{progress(0.01,'Ouverture de « '+file.name+' »…');const d=await decode(file);
     if(d.dur>15*60)throw new Error('long');
-    const useIA=O.ia!==false&&d.x22;progress(0.25,'Analyse…');F=await runEngine(d.x,d.sr,.25,useIA?.33:.73);
-    if(useIA){try{progress(.6,'Écoute par l’intelligence artificielle…');const ia=await runIA(d.x22,p=>progress(.6+.38*p,'Écoute par l’intelligence artificielle… '+Math.round(p*100)+' %'));
-        bpBoost(F,ia.flat,ia.nf);F.bpn=ia.notes}
+    const useIA=O.ia!==false&&d.x22;let xs=d.x,x22c=d.x22,sepOK=false,p0=.25;
+    /* séparation des instruments : les accords sont lus sur basse + instruments, sans voix ni batterie */
+    if(useIA&&O.sep&&d.ab&&d.dur<=10*60){try{if(!await hasGPU())P.toast&&P.toast('Pas de carte graphique compatible : la séparation prendra environ '+Math.max(1,Math.round(d.dur*7/60))+' min');const m=await separate(d.ab,(p,t)=>progress(.02+.4*p,t));
+        progress(.43,'Préparation…');xs=await resampleMono(m,44100,11025,4800);x22c=await resampleMono(m,44100,22050,0);sepOK=true;p0=.45}
+      catch(e){console.warn('séparation',e);if(e&&e.message!=='annule')P.toast&&P.toast('Séparation des instruments impossible ici : analyse sans séparation')}}
+    d.ab=null;progress(p0,'Analyse…');F=await runEngine(xs,d.sr,p0,useIA?.6-p0:.98-p0);
+    if(useIA){try{const lab='Écoute par l’intelligence artificielle… ';progress(.6,lab);
+        const ia=await runIA(x22c,p=>progress(.6+(sepOK?.19:.38)*p,lab+Math.round(p*(sepOK?50:100))+' %'));bpBoost(F,ia.flat,ia.nf);F.bpn=ia.notes;
+        if(sepOK){/* la mélodie (chant, solo) se lit sur le morceau entier */const im=await runIA(d.x22,p=>progress(.79+.19*p,lab+Math.round(50+p*50)+' %'));F.bpn=im.notes;F.sep=true}}
       catch(e){console.warn('IA',e);P.toast&&P.toast('Intelligence artificielle indisponible ici : analyse classique')}}
     if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(file);
-    cur={id:uid(),name:file.name.replace(/\.[^.]+$/,''),date:Date.now(),data:pack(F),edits:{},rich:O.rich,ia:!!F.ia,bpn:F.bpn?packBpn(F.bpn):null,file:file.name,video:/^video|\.mp4$|\.mov$|\.webm$/i.test(file.type+file.name)};
+    cur={id:uid(),name:file.name.replace(/\.[^.]+$/,''),date:Date.now(),data:pack(F),edits:{},rich:O.rich,ia:!!F.ia,sep:!!F.sep,bpn:F.bpn?packBpn(F.bpn):null,file:file.name,video:/^video|\.mp4$|\.mov$|\.webm$/i.test(file.type+file.name)};
     LOOP={a:null,b:null,on:false};cur.mreg=O.reg;cur.mlen=O.mlen;cur.mel=packMel(retrack());relabel();LIB.unshift(cur);if(LIB.length>12)LIB.length=12;saveLib();
     el.prog.hidden=true;paint();paintLib();P.toast&&P.toast('Analyse terminée : '+keyName(cur.key,O.mode==='en'))}
   catch(e){console.error(e);el.prog.hidden=false;el.prog.querySelector('i').style.width='0';
